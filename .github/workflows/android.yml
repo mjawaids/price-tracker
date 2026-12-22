@@ -75,7 +75,7 @@ jobs:
             const fs = require('fs');
             const m = JSON.parse(fs.readFileSync('android/twa-manifest.json', 'utf8'));
             m.appVersionCode = Number(process.env.GITHUB_RUN_NUMBER);
-            m.appVersionName = '1.0.' + process.env.GITHUB_RUN_NUMBER;
+            m.appVersion = '1.0.' + process.env.GITHUB_RUN_NUMBER;
             for (const k of ['iconUrl', 'maskableIconUrl', 'monochromeIconUrl', 'webManifestUrl'])
               m[k] = m[k].replace('https://' + m.host, 'http://127.0.0.1:8123');
             fs.writeFileSync('build-twa/twa-manifest.json', JSON.stringify(m, null, 2));
@@ -155,6 +155,7 @@ jobs:
           grep -E 'scheme|host|path|mimeType' manifest.txt
           fail() { echo "::error::$1"; exit 1; }
           grep -q "^package: name='com.ibexoft.spendless'" badging.txt || fail "Wrong package name."
+          grep -qE "^package:.* versionName='1\.0\.[0-9]+'" badging.txt || fail "The version name is empty."
           grep -qE "targetSdkVersion:'(3[6-9]|[4-9][0-9])'" badging.txt || fail "Play needs target API 36 or higher."
           grep -qE ':path\(.*="/"' manifest.txt || fail "The app would open every link to the site, Get Pro links included."
           grep -q 'application/pdf' manifest.txt || fail "Share to SpendLess is missing."
