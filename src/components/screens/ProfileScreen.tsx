@@ -530,7 +530,8 @@ export default function ProfileScreen() {
 
         <Group title="Account">
           <SettingRow icon="user" label="Edit profile" onClick={() => setSheet('edit')} />
-          <SettingRow icon="lock" label="Privacy & security" onClick={() => setSheet('privacy')} last />
+          <SettingRow icon="lock" label="Privacy & security" onClick={() => setSheet('privacy')} />
+          <SettingRow icon="trash" label="Delete account" onClick={() => window.location.assign('/delete-account')} last />
         </Group>
 
         <Group title="App">

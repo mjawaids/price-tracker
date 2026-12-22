@@ -311,7 +311,7 @@ This creates an optimized production build in the `dist` directory.
 ### 8. Regenerate App Icons (optional)
 
 Favicons and PWA icons are generated from the SVG sources in `public/`
-(`favicon.svg` and `icon-maskable.svg`). After editing a source SVG, run:
+(`favicon.svg`, `icon-maskable.svg` and `icon-monochrome.svg`, the Android app's notification icon). After editing a source SVG, run:
 
 ```bash
 npm run generate:icons
@@ -408,6 +408,7 @@ src/
 │   ├── Privacy.tsx
 │   ├── Refund.tsx
 │   ├── Terms.tsx
+│   ├── DeleteAccount.tsx   # /delete-account: how to have an account deleted (Google Play requires it)
 │   ├── Bot.tsx             # /bot: what SpendLessBot is and how to opt out
 │   └── lazy.ts             # Lazy (code-split) exports of the pages above
 ├── contexts/               # React contexts

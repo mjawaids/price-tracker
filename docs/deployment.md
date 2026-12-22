@@ -15,7 +15,7 @@ build system any more.
 | 4 | **Expose the `spendless` schema** in the Data API | Only adds it if missing; never removes other apps' schemas |
 | 5 | Build with the production `VITE_*` values and the version | Same build that's tested below |
 | 6 | **Netlify deploy** (`netlify deploy --prod --no-build --dir dist`) | Publishes `dist/` to spendless.ibexoft.com |
-| 7 | **Smoke test** on Netlify (`<site>.netlify.app`): `/` and `/privacy` return 200, the entry bundle contains the new version, the share target, PDF reader and OneSignal worker are served right; then the public domain, as a notice only | Proves the deploy is live and SPA routing works. The public domain is behind Cloudflare, which answers GitHub's runners with 403 |
+| 7 | **Smoke test** on Netlify (`<site>.netlify.app`): `/` and `/privacy` return 200, the entry bundle contains the new version, the share target, PDF reader, OneSignal worker and the Android app's `assetlinks.json` are served right; then the public domain, as a notice only | Proves the deploy is live and SPA routing works. The public domain is behind Cloudflare, which answers GitHub's runners with 403 |
 | 8 | **Post-deploy migrations** — `scripts/db-migrate.sh supabase/post-deploy` | Cleanup the old app still needed (e.g. dropping old views) |
 | 9 | Tag `vYYYY.M.N` + GitHub Release with auto-generated notes | Release history |
 
@@ -217,9 +217,29 @@ To stop selling, set `sales_opened_at = NULL` (everyone has everything again). R
 To try it without real money, use a separate Supabase project with `environment = 'sandbox'`,
 a `test_…` token and sandbox prices. Don't put the live project in sandbox.
 
-The Android app must open `/?source=play` and use the package `com.ibexoft.spendless`
-(`src/lib/playBuild.ts`). Its link filter must leave `/get-pro` to the browser: an app that
-claims every link on the domain would open Get Pro links where nothing can be bought.
+The Android app sells nothing and leaves `/get-pro` links to the browser: see
+[`android/README.md`](../android/README.md).
+
+## Google Play app
+[`.github/workflows/android.yml`](../.github/workflows/android.yml) builds it when `android/`
+changes, or by hand (*Actions → Android (Play) → Run workflow*). Web deploys reach the app
+without a new build. Setup, signing and release steps: [`android/README.md`](../android/README.md).
+
+## Account deletion requests
+`/delete-account` promises deletion within 30 days, so handle each email to
+support@ibexoft.com in time:
+
+1. Check that the request came from the account's own address. If not, ask for one that does.
+2. If they pay for Pro, check in Paddle that the subscription is cancelled.
+3. Supabase → Storage: delete the folder named after their user id in `spendless-avatars` and
+   `spendless-product-images`. The database doesn't do this by itself.
+4. OneSignal → Audience: delete the user whose external id is their `push_alias`
+   (`spendless.push_settings`). Read it before step 5.
+5. Supabase → Authentication → Users: delete the user. Every SpendLess row goes with it, and
+   shared prices are worked out again without theirs. **The sign-in is shared with the other
+   apps in this project**: if they asked to keep another app, delete their rows in the
+   `spendless` schema instead.
+6. Confirm by email.
 
 ## Price import (daily)
 

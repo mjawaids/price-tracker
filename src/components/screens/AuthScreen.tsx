@@ -4,6 +4,7 @@ import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { Icon, GoogleIcon, Btn, IconName } from '../ui';
 import { supportUrl } from '../../lib/links';
 import { InstallButton } from '../shell/Install';
+import { isPlayBuild } from '../../lib/playBuild';
 import { inviterName, pendingRef } from '../../lib/invite';
 import { wantsSignup } from '../../lib/upgrade';
 
@@ -12,6 +13,10 @@ const FEATURES: [IconName, string, string][] = [
   ['tag', 'Where to buy', 'In cities with shared prices: the cheapest stores for your whole list.'],
   ['cloud', 'Works offline', 'Add and tick items anywhere. It syncs when you’re back.'],
 ];
+
+// In the Play app our own pages open in the same window: a new one wouldn't know it's the app.
+const play = isPlayBuild();
+const newTab = play ? {} : { target: '_blank', rel: 'noopener' };
 
 /** "Jawaid invited you" when the app was opened from an invite link. */
 function InvitedBadge() {
@@ -196,12 +201,12 @@ function AuthForm() {
       </Btn>
       <p className="text-[11.5px] text-ink-faint text-center leading-relaxed mt-4">
         By continuing you agree to{' '}
-        <a href="/terms" target="_blank" rel="noopener" className="underline hover:text-ink-soft">
-          Terms<span className="sr-only"> (opens in a new tab)</span>
+        <a href="/terms" {...newTab} className="underline hover:text-ink-soft">
+          Terms{!play && <span className="sr-only"> (opens in a new tab)</span>}
         </a>{' '}
         &amp;{' '}
-        <a href="/privacy" target="_blank" rel="noopener" className="underline hover:text-ink-soft">
-          Privacy Policy<span className="sr-only"> (opens in a new tab)</span>
+        <a href="/privacy" {...newTab} className="underline hover:text-ink-soft">
+          Privacy Policy{!play && <span className="sr-only"> (opens in a new tab)</span>}
         </a>
         .
       </p>

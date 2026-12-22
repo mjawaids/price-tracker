@@ -81,6 +81,9 @@ export function InfoPage({
           <a href="/privacy" className={nav}>
             Privacy
           </a>
+          <a href="/delete-account" className={nav}>
+            Delete account
+          </a>
           <a href={supportUrl(support)} target="_blank" rel="noopener" className={nav}>
             Support
           </a>

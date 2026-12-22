@@ -286,6 +286,18 @@ With sales open:
 - [ ] Offline after opening once: a member still has full plans
 - [ ] `/?source=play` on Android: no prices, *Get Pro*, Pricing or Refund links; `/pricing` and
   `/get-pro` go to the app; support is an email; the same after opening from a notification
+- [ ] Profile → Account → *Delete account* opens `/delete-account` in the same window; the page
+      also loads signed out, and *Email a deletion request* starts an email to
+      support@ibexoft.com with the subject filled in
+
+### Android app (after each build, on a phone; see `android/README.md`)
+- [ ] No browser bar at the top (needs `/.well-known/assetlinks.json` live, and Chrome as the
+      default browser)
+- [ ] Signing in with Google comes back to the app
+- [ ] A `/get-pro` link tapped in an email or on a web page opens the browser, not the app;
+      `https://spendless.ibexoft.com/` opens the app
+- [ ] Share a screenshot and a PDF from another app to SpendLess: "Read this receipt?" opens
+- [ ] Turning on reminders asks for Android's notification permission
 
 ## Receipts (Compare → Contribute → Add a receipt)
 
@@ -576,8 +588,8 @@ Use generic test accounts, on a list with a plan applied (Where to buy → Use t
 - [ ] **Contact support** opens https://ibexoft.com/contact in a new tab with
       `utm_source=spendless&utm_medium=referral&utm_campaign=support` and `utm_content`
       `auth` (sign-in screen), `site_footer` (Pricing/Privacy/Refund/Terms footer),
-      `app_profile` (Profile → Help), or `pricing_page` / `privacy_page` / `refund_page` / `terms_page` /
-      `bot_page` (the "Contact us" links in those pages' text). No page shows an email address.
+      `app_profile` (Profile → Help), or `pricing_page` / `privacy_page` / `refund_page` / `terms_page` / `delete_page` /
+      `bot_page` (the "Contact us" links in those pages' text). Only `/terms` and `/delete-account` show an email address.
 - [ ] Sign-in screen: "By continuing you agree to Terms & Privacy Policy" links to the
       app's own `/terms` and `/privacy` pages (new tab).
 

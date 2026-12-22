@@ -3,7 +3,7 @@
 import { isPlayBuild } from './playBuild';
 
 const IBEXOFT = 'https://ibexoft.com';
-/** Support by email: only inside the Google Play app (see supportUrl). */
+/** Support by email: inside the Google Play app (see supportUrl) and to delete an account. */
 const SUPPORT_EMAIL = 'support@ibexoft.com';
 
 const tagged = (url: string, campaign: string, content: string): string => {
@@ -17,7 +17,7 @@ const tagged = (url: string, campaign: string, content: string): string => {
 };
 
 /** Where the support link was clicked; becomes `utm_content`. */
-export type SupportPlacement = 'auth' | 'site_footer' | 'app_profile' | 'pricing_page' | 'privacy_page' | 'refund_page' | 'terms_page' | 'bot_page';
+export type SupportPlacement = 'auth' | 'site_footer' | 'app_profile' | 'pricing_page' | 'privacy_page' | 'refund_page' | 'terms_page' | 'delete_page' | 'bot_page';
 
 /**
  * The support page; inside the Google Play app an email instead, because ibexoft.com leads
@@ -25,6 +25,13 @@ export type SupportPlacement = 'auth' | 'site_footer' | 'app_profile' | 'pricing
  */
 export const supportUrl = (placement: SupportPlacement): string =>
   isPlayBuild() ? `mailto:${SUPPORT_EMAIL}?subject=SpendLess` : tagged(`${IBEXOFT}/contact`, 'support', placement);
+
+/** Asks for the account to be deleted (/delete-account): sent from the sign-in address, so we know whose it is. */
+export const DELETE_ACCOUNT_EMAIL = {
+  address: SUPPORT_EMAIL,
+  subject: 'SpendLess account deletion request',
+  href: `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('SpendLess account deletion request')}`,
+} as const;
 
 /**
  * A store's website, tagged as a SpendLess referral — or null unless it's a

@@ -28,7 +28,7 @@ const Privacy: React.FC = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="glass-card p-8 space-y-8">
           <div className="text-sm text-white/60 mb-6">
-            <strong>Effective Date:</strong> January 1st, 2025
+            <strong>Effective Date:</strong> December 22, 2026
           </div>
           
           <div className="prose prose-invert max-w-none">
@@ -43,7 +43,8 @@ const Privacy: React.FC = () => {
                 <ul className="space-y-3 text-white/80">
                   <li className="flex items-start">
                     <span className="w-2 h-2 bg-blue-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                    Account details (name, email, password) when you sign up.
+                    Account details when you sign up: your name, email address and, unless you continue with Google, a password (stored
+                    only as a secure hash). A profile photo if you add one.
                   </li>
                   <li className="flex items-start">
                     <span className="w-2 h-2 bg-blue-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
@@ -134,6 +135,17 @@ const Privacy: React.FC = () => {
                   </li>
                   <li className="flex items-start">
                     <span className="w-2 h-2 bg-purple-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                    These companies run parts of SpendLess for us: Supabase (accounts, database and photo storage), Netlify (hosting)
+                    and Google Analytics (which features are used, with an approximate location and device details, never your
+                    lists, prices, name or email).
+                  </li>
+                  <li className="flex items-start">
+                    <span className="w-2 h-2 bg-purple-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                    If you continue with Google, Google confirms your sign-in and gives us your name, email address and profile photo.
+                    We never see your Google password.
+                  </li>
+                  <li className="flex items-start">
+                    <span className="w-2 h-2 bg-purple-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
                     If you turn on reminders, OneSignal delivers them. It receives your browser’s push subscription and basic
                     device details (such as browser and language), and knows you only by a random id, never your name, email or
                     account; the reminder’s text is the only content it gets. Turning reminders off or signing out stops them.
@@ -160,7 +172,11 @@ const Privacy: React.FC = () => {
                   >
                     Contact us
                   </a>{' '}
-                  to make a request.
+                  to make a request. To delete your account and its data, see{' '}
+                  <a href="/delete-account" className="text-blue-300 hover:text-blue-200 underline transition-colors">
+                    Delete your account
+                  </a>
+                  .
                 </p>
               </section>
             </div>
