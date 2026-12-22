@@ -177,7 +177,14 @@ than 90 days are deleted). The log (public) prints counts and HTTP statuses only
   If it stops, open *Actions → Push reminders* and click *Enable workflow*.
 
 ## SpendLess Pro (Paddle)
-Until sales are opened, everyone has everything and nothing is for sale. To open sales:
+Until sales are opened, everyone has everything and nothing is for sale.
+
+**Before the first deploy with `/get-pro`**: add `https://spendless.ibexoft.com/get-pro` to
+Supabase → Authentication → URL Configuration → *Redirect URLs*. People who came to buy
+return there from Google or the confirmation email; without it Supabase sends them to the
+project's Site URL instead.
+
+To open sales:
 
 1. **Paddle**, catalogue: *SpendLess Pro* with two recurring prices, **$3.99 per month** and
    **$29.99 per year**. Keep both `pri_…` ids. If a price changes, change `PRO_PRICE` in
@@ -211,7 +218,8 @@ To try it without real money, use a separate Supabase project with `environment 
 a `test_…` token and sandbox prices. Don't put the live project in sandbox.
 
 The Android app must open `/?source=play` and use the package `com.ibexoft.spendless`
-(`src/lib/playBuild.ts`), and should not claim `/get-pro` links.
+(`src/lib/playBuild.ts`). Its link filter must leave `/get-pro` to the browser: an app that
+claims every link on the domain would open Get Pro links where nothing can be bought.
 
 ## Price import (daily)
 

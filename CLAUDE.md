@@ -194,6 +194,8 @@ Context-based (no Redux). Providers in `src/contexts/`:
 - Links (`src/lib/upgrade.ts`, read before render, kept 24 h through sign-in):
   `/?auth=signup` and `/get-pro?plan=yearly|monthly` (first run first, then the checkout;
   turns Compare prices on, also outside live cities). ibexoft.com links to exactly these.
+  Google and the confirmation email return to `/get-pro` too (`upgradeReturnUrl`; it must be
+  in Supabase's Redirect URLs), so the Android app can leave that path to the browser.
 - **Google Play app** (`src/lib/playBuild.ts`, `isPlayBuild()`; package
   `com.ibexoft.spendless`, start URL `/?source=play`): consumption-only. No prices, upgrade
   buttons, `/pricing`, or links that can lead to a checkout (ibexoft.com, jawaid.dev, Paddle,

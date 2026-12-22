@@ -23,7 +23,9 @@ export function captureUpgrade(): void {
     if (!wantsPro && !p.has('auth')) return;
     signup = wantsPro || p.get('auth') === 'signup';
     if (wantsPro && !isPlayBuild()) {
-      const interval: BillingInterval = p.get('plan') === 'monthly' ? 'monthly' : 'yearly';
+      // Back from Google or the confirmation email there's no plan: keep the one chosen.
+      const plan = p.get('plan') ?? pendingUpgrade();
+      const interval: BillingInterval = plan === 'monthly' ? 'monthly' : 'yearly';
       localStorage.setItem(KEY, JSON.stringify({ interval, at: Date.now() }));
     }
     p.delete('auth');
@@ -53,6 +55,13 @@ export function pendingUpgrade(): BillingInterval | null {
     return null;
   }
 }
+
+/**
+ * Where Google and the confirmation email return someone who came to buy: `/get-pro`, not
+ * the home page, which a phone with the Android app would open in the app. null = the
+ * usual place. Must be in Supabase's Redirect URLs (docs/deployment.md, "SpendLess Pro").
+ */
+export const upgradeReturnUrl = (): string | null => (pendingUpgrade() ? `${window.location.origin}/get-pro` : null);
 
 export function clearUpgrade(): void {
   signup = false;
