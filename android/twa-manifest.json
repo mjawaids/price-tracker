@@ -1,0 +1,67 @@
+{
+  "packageId": "com.ibexoft.spendless",
+  "host": "spendless.ibexoft.com",
+  "name": "SpendLess: Shopping List",
+  "launcherName": "SpendLess",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#FDF9F3",
+  "themeColorDark": "#FDF9F3",
+  "navigationColor": "#FDF9F3",
+  "navigationColorDark": "#FDF9F3",
+  "navigationDividerColor": "#FDF9F3",
+  "navigationDividerColorDark": "#FDF9F3",
+  "backgroundColor": "#FDF9F3",
+  "enableNotifications": true,
+  "startUrl": "/?source=play",
+  "iconUrl": "https://spendless.ibexoft.com/pwa-512x512.png",
+  "maskableIconUrl": "https://spendless.ibexoft.com/maskable-512x512.png",
+  "monochromeIconUrl": "https://spendless.ibexoft.com/monochrome-512x512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./spendless-upload.jks",
+    "alias": "upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://spendless.ibexoft.com/site.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://spendless.ibexoft.com/",
+  "minSdkVersion": 24,
+  "shareTarget": {
+    "action": "https://spendless.ibexoft.com/share-receipt",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "files": [
+        {
+          "name": "receipt",
+          "accept": [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "application/pdf"
+          ]
+        }
+      ]
+    }
+  },
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": []
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          { "/": "/get-pro*", "exclude": true },
+          { "/": "/pricing*", "exclude": true },
+          { "/": "/refund*", "exclude": true },
+          { "/": "*" }
+        ]
+      }
+    },
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ibexoft.spendless",
+      "sha256_cert_fingerprints": [
+        "5F:F8:67:A8:89:4B:C0:F2:46:68:64:60:6E:EB:B7:FE:36:B6:62:81:F0:95:51:AC:45:1E:AF:BC:5B:A6:C8:56"
+      ]
+    }
+  }
+]

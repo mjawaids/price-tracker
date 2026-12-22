@@ -200,6 +200,10 @@ jobs:
           if ! grep -qiE '^content-type: [a-z/]*javascript' <<<"$push_headers"; then
             echo "::error::/onesignal/OneSignalSDKWorker.js isn't served as JavaScript"; exit 1
           fi
+          # The Google Play app opens full screen only while this file names it (android/README.md).
+          if ! fetch "$ORIGIN_URL/.well-known/assetlinks.json" | jq -e '.[0].target.package_name == "com.ibexoft.spendless"' >/dev/null; then
+            echo "::error::/.well-known/assetlinks.json doesn't name the Android app"; exit 1
+          fi
           # First run: the city suggestion (netlify/edge-functions/geo.ts). The app falls back to
           # the time zone without it, so a missing function warns instead of failing.
           if fetch "$ORIGIN_URL/api/geo" | jq -e 'has("country") and has("city")' >/dev/null 2>&1; then

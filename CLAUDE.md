@@ -199,7 +199,15 @@ Context-based (no Redux). Providers in `src/contexts/`:
 - **Google Play app** (`src/lib/playBuild.ts`, `isPlayBuild()`; package
   `com.ibexoft.spendless`, start URL `/?source=play`): consumption-only. No prices, upgrade
   buttons, `/pricing`, or links that can lead to a checkout (ibexoft.com, jawaid.dev, Paddle,
-  `/refund`); support is an email there. Check it for every new outbound link or price.
+  `/refund`); support is an email there. Check it for every new outbound link or price. Links to
+  our own pages open in the same window there (a new one starts without the session flag).
+- **Android project**: `android/twa-manifest.json` (a TWA made by Bubblewrap, no Android code in
+  the repo), built and checked by `.github/workflows/android.yml`; it opens only links to `/`,
+  and takes shared receipts. `public/.well-known/assetlinks.json` names the keys allowed to open
+  the site full screen. Keep its share target in step with `site.webmanifest`. See
+  `android/README.md`.
+- **Deleting an account**: `/delete-account` (`src/pages/DeleteAccount.tsx`; Profile → Account),
+  required by Google Play; handled by hand (`docs/deployment.md`, "Account deletion requests").
 
 ### Receipts (Compare → Contribute → Add a receipt)
 `ReceiptScreen` (lazy, screen `receipt`; off with `features.receipts`). Steps: start
@@ -564,7 +572,7 @@ post-deploy migration drops them.
 | `scripts/push/reminders.ts` (+ `claim.sql`, `record.sql`) | Hourly still-to-buy reminders (`.github/workflows/push-reminders.yml`, variable `PUSH_REMINDERS_PAUSED`) |
 | `src/lib/geo.ts`, `netlify/edge-functions/geo.ts` | First-run city suggestion: `GET /api/geo` (Netlify Edge Function, `context.geo`, `no-store`, nothing kept) → `detectPlace()` (3 s; falls back to the time zone, `Asia/Karachi` → PK; never the device's location), `matchRegion()` (same country, city name ignoring case/accents/spaces) |
 | `src/lib/plan.ts`, `paddle.ts`, `upgrade.ts`, `playBuild.ts`, `src/components/shell/ProSheet.tsx`, `ProCard.tsx`, `netlify/edge-functions/paddle.ts` | SpendLess Pro (see that section). `netlify/supabase-public.ts` is filled in by `scripts/write-edge-config.mjs` during the deploy |
-| `src/components/InfoPage.tsx` | Frame of `/pricing`, `/refund` and `/terms` (`TERMS_DATE` in `src/lib/plan.ts` is their effective date) |
+| `src/components/InfoPage.tsx` | Frame of `/pricing`, `/refund`, `/terms` and `/delete-account` (`TERMS_DATE` in `src/lib/plan.ts` is their effective date) |
 | `docs/compare-data.md` | Compare data model, price consensus, anti-spam, regions, data sources |
 | `docs/roadmap.md` | Where the app is heading (global, simple, retention), the UX review of Oct 2026, the PRs planned from it and what's left for later — start here in a new chat |
 | `docs/data-sources.md` | Each imported store: robots.txt, terms checked, method, branch, delivery source; stores not imported and why |
@@ -600,7 +608,8 @@ post-deploy migration drops them.
 - **Analytics**: always guard with `window.gtag` check before calling
 - **Outbound links**: tag with `utm_source=spendless&utm_medium=referral`; the support
   link always comes from `supportUrl()` (`src/lib/links.ts`), never a hand-built URL or
-  an email address (it gives support@ibexoft.com itself inside the Play app)
+  an email address (it gives support@ibexoft.com itself inside the Play app;
+  deletion requests use `DELETE_ACCOUNT_EMAIL` there)
 
 ## Security
 Always follow security best practices — in code, migrations, CI config and docs.
@@ -651,11 +660,14 @@ say so and propose a safe alternative.
 - `.github/workflows/ci-cd.yml`: PRs and pushes run checks (lint, contrast, migration
   guard, build). Pushes to `main` deploy: pre-deploy migrations → expose schema →
   build → Netlify → smoke test (version in the entry bundle; manifest `share_target`,
-  `sw.js` importing the share handler, its and the PDF reader's headers, the
+  `sw.js` importing the share handler, its and the PDF reader's headers, `assetlinks.json`, the
   `/share-receipt` fallback; OneSignal's worker served as JavaScript; `/api/geo` answering
   JSON and `/api/paddle` refusing unsigned events, warnings only) → post-deploy
   migrations → tag + GitHub Release. `netlify deploy` also ships the Edge Functions in
   `netlify/edge-functions/` (no `netlify.toml`; each declares its own `config.path`).
+- `.github/workflows/android.yml`: the Google Play app (`.aab` + `.apk` artifact), on changes to
+  `android/` or by hand; signs with the repository secrets `ANDROID_UPLOAD_KEYSTORE_BASE64` and
+  `ANDROID_UPLOAD_KEYSTORE_PASSWORD`, else with a throwaway key (`-NOT-FOR-PLAY`).
 - `.github/workflows/catalog-jobs.yml`: manual data jobs on the shared catalogue, picked
   by the `job` input (`add-branches`: a city's in-store branches; `promote-store`: a
   private store to public; `close-branch`: undo a shared shop; `merge-products`

@@ -160,7 +160,11 @@ const Privacy: React.FC = () => {
                   >
                     Contact us
                   </a>{' '}
-                  to make a request.
+                  to make a request. To delete your account and its data, see{' '}
+                  <a href="/delete-account" className="text-blue-300 hover:text-blue-200 underline transition-colors">
+                    Delete your account
+                  </a>
+                  .
                 </p>
               </section>
             </div>

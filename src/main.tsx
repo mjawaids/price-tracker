@@ -6,7 +6,7 @@ import UpdatePrompt from './components/shell/UpdatePrompt';
 // Listens for the browser's install offer before anything renders.
 import './lib/install';
 import './index.css';
-import { Privacy, Refund, Terms, Pricing, Bot } from './pages/lazy';
+import { Privacy, Refund, Terms, Pricing, DeleteAccount, Bot } from './pages/lazy';
 import { APP_VERSION } from './lib/version';
 import { captureRef } from './lib/invite';
 import { initPlayBuild, isPlayBuild } from './lib/playBuild';
@@ -50,6 +50,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/refund" element={<Refund />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/pricing" element={isPlayBuild() ? <Navigate to="/" replace /> : <Pricing />} />
+          <Route path="/delete-account" element={<DeleteAccount />} />
           <Route path="/bot" element={<Bot />} />
         </Routes>
       </Suspense>

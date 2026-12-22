@@ -118,7 +118,8 @@ export default defineConfig(({ mode }) => {
           // The receipt and PDF readers are downloaded on first use, not with the
           // app; the share handler is pulled in by importScripts below instead.
           // OneSignal's worker (reminders) is its own service worker, not part of ours.
-          globIgnores: ['ocr/**', 'pdf/**', 'share-target-sw.js', 'onesignal/**'],
+          // The monochrome icon is only for building the Android app.
+          globIgnores: ['ocr/**', 'pdf/**', 'share-target-sw.js', 'onesignal/**', '*monochrome*'],
           // "Share to SpendLess" (Android share menu → POST /share-receipt).
           importScripts: ['share-target-sw.js'],
           // SPA: serve index.html for client-side routes (/privacy, /refund, etc.).

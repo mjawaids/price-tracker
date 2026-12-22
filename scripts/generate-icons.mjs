@@ -11,6 +11,8 @@ const pub = join(root, 'public');
 
 const standard = readFileSync(join(pub, 'favicon.svg'));
 const maskable = readFileSync(join(pub, 'icon-maskable.svg'));
+// The Android app's notification and themed icon (android/twa-manifest.json).
+const monochrome = readFileSync(join(pub, 'icon-monochrome.svg'));
 
 const render = (svg, size, out) =>
   sharp(svg, { density: 384 })
@@ -27,6 +29,7 @@ const jobs = [
   [standard, 512, 'pwa-512x512.png'],
   [maskable, 192, 'maskable-192x192.png'],
   [maskable, 512, 'maskable-512x512.png'],
+  [monochrome, 512, 'monochrome-512x512.png'],
 ];
 
 await Promise.all(jobs.map(([svg, size, out]) => render(svg, size, out)));
