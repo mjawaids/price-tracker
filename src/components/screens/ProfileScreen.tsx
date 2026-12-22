@@ -20,6 +20,8 @@ import { InviteSheet } from './inviteSheet';
 import { joinedCount, myInvite } from '../../lib/invite';
 import { usePush } from '../../lib/push';
 import { NotificationsSheet } from './pushParts';
+import { isPlayBuild } from '../../lib/playBuild';
+import { planDate, usePlan } from '../../lib/plan';
 
 type ProfileSheet = 'edit' | 'privacy' | 'install' | 'invite' | 'notifications' | null;
 
@@ -386,6 +388,17 @@ export default function ProfileScreen() {
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const install = useInstall();
   const push = usePush();
+  const play = isPlayBuild(); // no links that lead to a checkout
+  const { plan } = usePlan();
+  // Nothing to say about plans until sales open (source 'open').
+  const planValue =
+    !plan || plan.source === 'open'
+      ? null
+      : plan.source === 'beta' && plan.until
+        ? `Pro, free until ${planDate(plan.until)}`
+        : plan.pro
+          ? 'Pro'
+          : 'Free';
   // Signing out wipes this device's copy of the lists, so warn about unsynced edits.
   const signOut = () => (lists.pending > 0 ? setConfirmSignOut(true) : void app.signOut());
 
@@ -430,6 +443,12 @@ export default function ProfileScreen() {
             <div className="text-ink-faint text-sm">{u.email}</div>
           </div>
         </div>
+
+        {planValue && (
+          <Group title="Your plan">
+            <SettingRow icon="spark" label="SpendLess Pro" accent value={planValue} onClick={() => app.openSheet('pro')} last />
+          </Group>
+        )}
 
         {compareOn && (
           <Group title="Your prices">
@@ -557,23 +576,31 @@ export default function ProfileScreen() {
         <div className="text-center mt-[18px] font-mono text-[11px] text-ink-faint">SpendLess · {versionLabel()}</div>
         <div className="text-center mt-[6px] font-mono text-[11px] text-ink-faint">
           Made with ❤️ by{' '}
-          <a
-            href="https://jawaid.dev/?utm_source=spendless&utm_medium=referral&utm_campaign=app_footer"
-            target="_blank"
-            rel="noopener"
-            className="text-accent hover:underline"
-          >
-            Jawaid
-          </a>{' '}
+          {play ? (
+            'Jawaid'
+          ) : (
+            <a
+              href="https://jawaid.dev/?utm_source=spendless&utm_medium=referral&utm_campaign=app_footer"
+              target="_blank"
+              rel="noopener"
+              className="text-accent hover:underline"
+            >
+              Jawaid
+            </a>
+          )}{' '}
           · Powered by 🚀{' '}
-          <a
-            href="https://ibexoft.com/?utm_source=spendless&utm_medium=referral&utm_campaign=app_footer"
-            target="_blank"
-            rel="noopener"
-            className="text-accent hover:underline"
-          >
-            Ibexoft
-          </a>
+          {play ? (
+            'Ibexoft'
+          ) : (
+            <a
+              href="https://ibexoft.com/?utm_source=spendless&utm_medium=referral&utm_campaign=app_footer"
+              target="_blank"
+              rel="noopener"
+              className="text-accent hover:underline"
+            >
+              Ibexoft
+            </a>
+          )}
         </div>
       </div>
 

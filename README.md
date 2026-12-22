@@ -102,6 +102,13 @@ The app has two sections: **Lists** (the default) and **Compare**.
 - In-app help (Profile → Help), a short walkthrough the first time you open Where to buy,
   and one-at-a-time tips
 
+### ⭐ Free and Pro
+- **Free**: unlimited lists, offline, reminders, city prices, the best single store for a
+  list and what splitting it would save, 3 receipts a month
+- **Pro** ($3.99 a month or $29.99 a year): the full Where to buy plans, editing and
+  re-planning them, unlimited receipts. Sold through Paddle on the web once sales open
+  (`docs/deployment.md`); the Google Play app shows no prices or buy links
+
 ### 🎨 Beautiful Design
 - Warm "paper" light theme with a magenta accent and custom design tokens
 - Mobile-first, fully responsive layout with an adaptive app shell

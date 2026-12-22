@@ -270,6 +270,23 @@ service worker.
 - [ ] Profile → Help → **How SpendLess works** opens the help topics; the "?" buttons in
       the plan open the matching topic.
 
+## SpendLess Pro
+Before sales open (`docs/deployment.md`):
+- [ ] Where to buy shows every option, no limits, no upsell; Profile has no *Your plan*
+- [ ] `/get-pro?plan=yearly` signs you up, then says everything in Pro is on, with no checkout
+
+With sales open:
+- [ ] Free: Where to buy shows one store and what a split saves; tapping an item changes its product
+- [ ] Free: the 4th receipt in a month is refused, also a shared one; undoing one gives it back
+- [ ] `/get-pro?plan=monthly` signed out: *Create account* → sign in (also with Google) → checkout with the monthly price
+- [ ] The same outside a live city: Compare prices is on, and after paying it leads to *Add your stores*
+- [ ] After paying, Pro turns on without a reload; *Manage plan and invoices* opens Paddle
+- [ ] After cancelling, Pro stays until the end of the period, then Free with all data
+- [ ] An account from before sales opened: the beta notice once, Pro for 12 months, nothing to buy
+- [ ] Offline after opening once: a member still has full plans
+- [ ] `/?source=play` on Android: no prices, *Get Pro*, Pricing or Refund links; `/pricing` and
+  `/get-pro` go to the app; support is an email; the same after opening from a notification
+
 ## Receipts (Compare → Contribute → Add a receipt)
 
 Use a recent order of your own (under 90 days). Nothing is uploaded: check the Network
@@ -559,7 +576,7 @@ Use generic test accounts, on a list with a plan applied (Where to buy → Use t
 - [ ] **Contact support** opens https://ibexoft.com/contact in a new tab with
       `utm_source=spendless&utm_medium=referral&utm_campaign=support` and `utm_content`
       `auth` (sign-in screen), `site_footer` (Pricing/Privacy/Refund/Terms footer),
-      `app_profile` (Profile → Help), or `pricing_page` / `privacy_page` / `refund_page` /
+      `app_profile` (Profile → Help), or `pricing_page` / `privacy_page` / `refund_page` / `terms_page` /
       `bot_page` (the "Contact us" links in those pages' text). No page shows an email address.
 - [ ] Sign-in screen: "By continuing you agree to Terms & Privacy Policy" links to the
       app's own `/terms` and `/privacy` pages (new tab).

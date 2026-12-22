@@ -12,6 +12,8 @@ import { currencyForCountry } from '../../utils/currency';
 import { trackUserAction } from '../../utils/analytics';
 import { CityList } from '../screens/compareSheets';
 import { Btn, Icon, IconName, Sheet } from '../ui';
+import { usePlan } from '../../lib/plan';
+import { pendingUpgrade } from '../../lib/upgrade';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** How long to wait for the city list before going on without it (slow or no connection). */
@@ -56,6 +58,9 @@ export default function FirstRun() {
   const { user } = useAuth();
   const compare = useCompare();
   const { settings, updateSettings } = useSettings();
+  // Came to buy Pro, or already pays for it: Compare prices is what Pro adds to, so it's on everywhere.
+  const subscribed = usePlan().plan?.source === 'subscription';
+  const wantsPro = !!pendingUpgrade() || subscribed;
   const newAccount = !user?.created_at || Date.now() - new Date(user.created_at).getTime() < DAY_MS;
   const [step, setStep] = useState<'welcome' | 'city'>(newAccount ? 'welcome' : 'city');
   const [place, setPlace] = useState<Place | null>(null);
@@ -120,11 +125,12 @@ export default function FirstRun() {
     const c = shown ?? choiceFor('other');
     const region = regions.find((r) => r.id === c.regionId);
     const live = region?.status === 'live';
+    const on = live || wantsPro;
     updateSettings({
       // Without the city list, leave the city unchosen: Profile → City asks later.
       regionId: region ? region.id : noRegions && !changed ? null : 'other',
       currency: region?.currency ?? currencyForCountry(place?.country ?? undefined),
-      features: { ...settings.features, whereToBuy: live, askPrices: live, receipts: live },
+      features: { ...settings.features, whereToBuy: on, askPrices: on, receipts: on },
       setupDone: true,
     });
     // Counts only: no city or country.
@@ -217,6 +223,10 @@ export default function FirstRun() {
                     </Get>
                     <Get icon="check">Prices from online stores, updated daily, and from people who shop here</Get>
                   </>
+                ) : wantsPro ? (
+                  <Get icon="tag">
+                    <b>Where to buy</b>: the cheapest way to split your list across the stores and prices you add
+                  </Get>
                 ) : noRegions ? (
                   <Get icon="tag">
                     To compare prices at stores, turn on <b>Compare prices</b> in Profile once you’re online.

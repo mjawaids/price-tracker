@@ -1,239 +1,163 @@
-import React, { useEffect, useState } from 'react';
-import { Check, Star, Zap, Shield, Headphones as HeadphonesIcon } from 'lucide-react';
-import PageHeader from '../components/PageHeader';
-import PageFooter from '../components/PageFooter';
+import { useState } from 'react';
+import { InfoPage, InfoSection, infoLink } from '../components/InfoPage';
+import { Icon } from '../components/ui';
 import { supportUrl } from '../lib/links';
+import { FREE_RECEIPTS, PRO_PRICE } from '../lib/plan';
+import type { BillingInterval } from '../lib/upgrade';
 
-const Pricing: React.FC = () => {
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+// Prices and limits come from src/lib/plan.ts. List only what the app does today.
+const ROWS: [string, string | boolean, string | boolean][] = [
+  ['Shopping lists, sorted by aisle', 'Unlimited', 'Unlimited'],
+  ['Works offline and syncs', true, true],
+  ['Still-to-buy reminders', true, true],
+  ['Shared city prices (Karachi)', true, true],
+  ['Your own stores and prices', true, true],
+  ['Best single store for your list', true, true],
+  ['Cheapest split across stores', 'Shows the amount you’d save', 'Full plan'],
+  ['Delivered and fewer-stops plans', false, true],
+  ['Edit and re-plan as you shop', false, true],
+  ['Receipts added', `${FREE_RECEIPTS} a month`, 'Unlimited'],
+];
 
-  useEffect(() => {
-    document.title = 'Pricing • SpendLess';
-    const metaDesc = document.querySelector('meta[name="description"]');
-    const content = 'SpendLess pricing plans - Start free with up to 20 products. Upgrade to Pro for advanced features at $7/month or $70/year (save 16%).';
-    if (metaDesc) {
-      metaDesc.setAttribute('content', content);
-    } else {
-      const m = document.createElement('meta');
-      m.name = 'description';
-      m.content = content;
-      document.head.appendChild(m);
-    }
-  }, []);
+const FAQ: [string, string][] = [
+  ['How much does SpendLess Pro cost?', `SpendLess Pro costs ${PRO_PRICE.monthly} per month or ${PRO_PRICE.yearly} per year. The yearly plan works out at about ${PRO_PRICE.yearlyPerMonth} per month, which saves ${PRO_PRICE.yearlySaves}. Taxes may apply at checkout.`],
+  ['Can I use SpendLess for free?', `Yes. The Free plan has unlimited lists, offline use, reminders, the best single store for your list and ${FREE_RECEIPTS} receipts a month. No card is needed.`],
+  ['Does it work outside Karachi?', 'Yes. Lists work everywhere. Shared store prices are live in Karachi. In other cities, Where to buy compares the stores and prices you add.'],
+  ['Can I cancel anytime?', 'Yes. Pro stays active until the end of the period you paid for. Your account then moves to Free and keeps all your data.'],
+  ['I joined during the beta. What changes?', 'Accounts created before Pro went on sale have Pro free for 12 months from that date, with no card needed. They then move to Free and keep all their data.'],
+];
 
-  const freeFeatures = [
-    'Track up to 20 products',
-    'Create and manage shopping lists',
-    'Compare prices across stores (basic)',
-    'Save favorite items',
-    'No payment details required'
-  ];
-
-  const proFeatures = [
-    'Advanced price comparison across more stores',
-    'Price history tracking',
-    'Smart recommendations for cheaper alternatives',
-    'Export lists (CSV/PDF)',
-    'Priority email support',
-    'Unlimited products',
-    'Advanced analytics',
-    'Custom alerts and notifications'
-  ];
-
-  return (
-    <div className="min-h-screen static-gradient text-white">
-      <PageHeader 
-        title="Choose Your Plan" 
-        description="Start free and upgrade when you're ready to unlock advanced features."
-      />
-      
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Billing Toggle */}
-        <div className="flex justify-center mb-12">
-          <div className="bg-white/10 backdrop-blur-sm rounded-xl p-1 border border-white/20">
-            <div className="flex">
-              <button
-                onClick={() => setBillingCycle('monthly')}
-                className={`px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  billingCycle === 'monthly'
-                    ? 'bg-white/20 text-white shadow-lg'
-                    : 'text-white/70 hover:text-white'
-                }`}
-              >
-                Monthly
-              </button>
-              <button
-                onClick={() => setBillingCycle('yearly')}
-                className={`px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 relative ${
-                  billingCycle === 'yearly'
-                    ? 'bg-white/20 text-white shadow-lg'
-                    : 'text-white/70 hover:text-white'
-                }`}
-              >
-                Yearly
-                <span className="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-2 py-0.5 rounded-full">
-                  Save 16%
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Pricing Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {/* Free Plan */}
-          <div className="relative">
-            <div className="glass-card rounded-2xl p-8 h-full border-2 border-white/20 hover:border-white/30 transition-all duration-300">
-              <div className="text-center mb-8">
-                <h3 className="text-2xl font-bold text-white mb-2">Free Tier</h3>
-                <div className="text-5xl font-bold text-white mb-2">$0</div>
-                <p className="text-white/60">Perfect for getting started</p>
-              </div>
-
-              <div className="space-y-4 mb-8">
-                {freeFeatures.map((feature, index) => (
-                  <div key={index} className="flex items-start space-x-3">
-                    <Check className="h-5 w-5 text-green-400 flex-shrink-0 mt-0.5" />
-                    <span className="text-white/80">{feature}</span>
-                  </div>
-                ))}
-              </div>
-
-              <button className="w-full bg-white/20 hover:bg-white/30 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 border border-white/30 hover:border-white/50">
-                Get Started Free
-              </button>
-            </div>
-          </div>
-
-          {/* Pro Plan */}
-          <div className="relative">
-            {/* Popular Badge */}
-            <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10">
-              <div className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-2 rounded-full text-sm font-semibold shadow-lg flex items-center space-x-2">
-                <Star className="h-4 w-4" />
-                <span>Most Popular</span>
-              </div>
-            </div>
-
-            <div className="glass-card rounded-2xl p-8 h-full border-2 border-blue-500/50 hover:border-blue-500/70 transition-all duration-300 shadow-2xl">
-              <div className="text-center mb-8">
-                <h3 className="text-2xl font-bold text-white mb-2 flex items-center justify-center space-x-2">
-                  <Zap className="h-6 w-6 text-yellow-400" />
-                  <span>Pro Plan</span>
-                </h3>
-                <div className="text-5xl font-bold text-white mb-2">
-                  ${billingCycle === 'monthly' ? '7' : '70'}
-                  <span className="text-lg text-white/60">
-                    /{billingCycle === 'monthly' ? 'month' : 'year'}
-                  </span>
-                </div>
-                {billingCycle === 'yearly' && (
-                  <div className="text-green-400 text-sm font-medium">
-                    Save $14 per year (16% off)
-                  </div>
-                )}
-                <p className="text-white/60 mt-2">For serious savers</p>
-                <div className="inline-flex items-center space-x-1 bg-yellow-500/20 text-yellow-300 px-3 py-1 rounded-full text-sm mt-3">
-                  <span>🚀</span>
-                  <span>Coming Soon</span>
-                </div>
-              </div>
-
-              <div className="space-y-4 mb-8">
-                {proFeatures.map((feature, index) => (
-                  <div key={index} className="flex items-start space-x-3">
-                    <Check className="h-5 w-5 text-green-400 flex-shrink-0 mt-0.5" />
-                    <span className="text-white/80">{feature}</span>
-                  </div>
-                ))}
-              </div>
-
-              <button 
-                disabled
-                className="w-full bg-gradient-to-r from-blue-500/50 to-purple-600/50 text-white/70 font-semibold py-3 px-6 rounded-xl transition-all duration-200 cursor-not-allowed"
-              >
-                Coming Soon
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Billing Notes */}
-        <div className="mt-16 max-w-3xl mx-auto">
-          <div className="glass-card rounded-2xl p-8">
-            <h3 className="text-xl font-semibold text-white mb-6 flex items-center space-x-2">
-              <Shield className="h-5 w-5 text-blue-400" />
-              <span>Billing Information</span>
-            </h3>
-            
-            <div className="space-y-4 text-white/80">
-              <div className="flex items-start space-x-3">
-                <span className="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></span>
-                <p>Subscriptions auto-renew unless cancelled.</p>
-              </div>
-              <div className="flex items-start space-x-3">
-                <span className="w-2 h-2 bg-green-400 rounded-full mt-2 flex-shrink-0"></span>
-                <p>You can manage or cancel anytime through your Paddle billing portal (link in order emails).</p>
-              </div>
-              <div className="flex items-start space-x-3">
-                <span className="w-2 h-2 bg-purple-400 rounded-full mt-2 flex-shrink-0"></span>
-                <p>
-                  Refunds follow our{' '}
-                  <a href="/refund" className="text-blue-300 hover:text-blue-200 underline transition-colors">
-                    Refund Policy
-                  </a>.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* FAQ Section */}
-        <div className="mt-16 max-w-3xl mx-auto">
-          <div className="glass-card rounded-2xl p-8">
-            <h3 className="text-xl font-semibold text-white mb-6 flex items-center space-x-2">
-              <HeadphonesIcon className="h-5 w-5 text-green-400" />
-              <span>Frequently Asked Questions</span>
-            </h3>
-            
-            <div className="space-y-6">
-              <div>
-                <h4 className="font-semibold text-white mb-2">Can I upgrade or downgrade anytime?</h4>
-                <p className="text-white/80">Yes, you can change your plan at any time. Changes take effect at your next billing cycle.</p>
-              </div>
-              
-              <div>
-                <h4 className="font-semibold text-white mb-2">What payment methods do you accept?</h4>
-                <p className="text-white/80">We accept all major credit cards, PayPal, and other payment methods through our secure payment processor, Paddle.</p>
-              </div>
-              
-              <div>
-                <h4 className="font-semibold text-white mb-2">Is there a free trial for Pro?</h4>
-                <p className="text-white/80">The Free tier gives you full access to core features. You can upgrade to Pro when you need advanced features.</p>
-              </div>
-              
-              <div>
-                <h4 className="font-semibold text-white mb-2">Need help choosing?</h4>
-                <p className="text-white/80">
-                  <a
-                    href={supportUrl('pricing_page')}
-                    target="_blank"
-                    rel="noopener"
-                    className="text-blue-300 hover:text-blue-200 underline transition-colors"
-                  >
-                    Contact us
-                  </a>{' '}
-                  and we'll help you find the right plan.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <PageFooter />
-    </div>
+function Cell({ v }: { v: string | boolean }) {
+  if (typeof v === 'string') return <>{v}</>;
+  return v ? (
+    <>
+      <Icon name="check" size={18} stroke={2.8} color="var(--accent-ink)" />
+      <span className="sr-only">Included</span>
+    </>
+  ) : (
+    <>
+      <span aria-hidden>–</span>
+      <span className="sr-only">Not included</span>
+    </>
   );
-};
+}
 
-export default Pricing;
+export default function Pricing() {
+  const [interval, setInterval_] = useState<BillingInterval>('yearly');
+  const yearly = interval === 'yearly';
+  const button = 'flex items-center justify-center rounded-btn font-bold text-[16px] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]';
+  return (
+    <InfoPage
+      title="Pricing"
+      intro="Make your lists for free. Get Pro to see the cheapest way to split them across your stores."
+      description={`SpendLess is free for shopping lists. Pro costs ${PRO_PRICE.monthly} per month or ${PRO_PRICE.yearly} per year and adds full Where to buy plans and unlimited receipts.`}
+      support="pricing_page"
+    >
+      <div className="grid gap-4 md:grid-cols-2">
+        <section aria-labelledby="free" className="bg-surface rounded-card shadow-card p-6 flex flex-col">
+          <h2 id="free" className="m-0 font-display font-bold text-xl">
+            Free
+          </h2>
+          <div className="font-mono text-4xl font-bold tracking-[-0.04em] mt-3">$0</div>
+          <p className="mt-2 mb-6 text-[15px] text-ink-soft leading-relaxed">Unlimited lists that work offline, and the best single store for each one.</p>
+          <div className="flex-1" />
+          <a href="/?auth=signup" className={`${button} bg-paper text-ink shadow-[inset_0_0_0_1.5px_var(--line)]`} style={{ minHeight: 52 }}>
+            Start free
+          </a>
+        </section>
+        <section aria-labelledby="pro" className="bg-surface rounded-card shadow-[inset_0_0_0_2px_var(--accent)] p-6 flex flex-col">
+          <h2 id="pro" className="m-0 font-display font-bold text-xl text-accent-ink">
+            Pro
+          </h2>
+          <div className="mt-3">
+            <span className="font-mono text-4xl font-bold tracking-[-0.04em]">{PRO_PRICE[interval]}</span>
+            <span className="text-ink-soft"> per {yearly ? 'year' : 'month'}</span>
+          </div>
+          <div role="radiogroup" aria-label="Billing" className="mt-4 grid grid-cols-2 gap-1 rounded-full bg-paper p-1 shadow-[inset_0_0_0_1px_var(--line)]">
+            {(['yearly', 'monthly'] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={interval === id}
+                onClick={() => setInterval_(id)}
+                className={`rounded-full text-[14px] font-bold ${interval === id ? 'bg-ink text-paper' : 'text-ink-soft'}`}
+                style={{ minHeight: 44 }}
+              >
+                {id === 'yearly' ? `Yearly, save ${PRO_PRICE.yearlySaves}` : 'Monthly'}
+              </button>
+            ))}
+          </div>
+          <p className="mt-3 mb-6 text-[15px] text-ink-soft leading-relaxed">Full Where to buy plans with delivery fees counted, and unlimited receipts.</p>
+          <div className="flex-1" />
+          <a href={`/get-pro?plan=${interval}`} className={`${button} bg-accent text-accent-on`} style={{ minHeight: 52 }}>
+            Get Pro
+          </a>
+        </section>
+      </div>
+
+      <InfoSection title="Compare plans">
+        <table className="w-full text-left text-[14.5px] border-collapse">
+          <thead>
+            <tr className="text-ink">
+              <th scope="col" className="py-2 pr-3 font-bold">
+                Feature
+              </th>
+              <th scope="col" className="py-2 pr-3 font-bold w-[27%]">
+                Free
+              </th>
+              <th scope="col" className="py-2 font-bold w-[24%]">
+                Pro
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map(([name, free, pro]) => (
+              <tr key={name} className="border-t border-line align-top">
+                <th scope="row" className="py-3 pr-3 font-semibold text-ink">
+                  {name}
+                </th>
+                <td className="py-3 pr-3">
+                  <Cell v={free} />
+                </td>
+                <td className="py-3">
+                  <Cell v={pro} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </InfoSection>
+
+      <InfoSection title="Billing">
+        <p className="m-0">
+          Payments are handled by Paddle, our Merchant of Record. Pro renews automatically each month or year until you cancel. See our{' '}
+          <a href="/refund" className={infoLink}>
+            Refund Policy
+          </a>{' '}
+          and{' '}
+          <a href="/terms" className={infoLink}>
+            Terms
+          </a>
+          .
+        </p>
+      </InfoSection>
+
+      <InfoSection title="Questions">
+        {FAQ.map(([q, a]) => (
+          <div key={q}>
+            <h3 className="m-0 text-[16px] font-bold text-ink">{q}</h3>
+            <p className="m-0 mt-1">{a}</p>
+          </div>
+        ))}
+        <p className="m-0">
+          Something else?{' '}
+          <a href={supportUrl('pricing_page')} target="_blank" rel="noopener" className={infoLink}>
+            Contact us
+          </a>
+          .
+        </p>
+      </InfoSection>
+    </InfoPage>
+  );
+}

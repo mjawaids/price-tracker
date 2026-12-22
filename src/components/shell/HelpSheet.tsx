@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../../contexts/AppContext';
 import { HELP_BY_ID, HELP_TOPICS } from '../../lib/help';
+import { usePlan } from '../../lib/plan';
 import { Icon, Sheet } from '../ui';
 
 /** Help topics (Profile → Help, and "?" buttons that open one topic directly). */
 export default function HelpSheet() {
   const app = useApp();
   const open = app.sheet === 'help';
+  // Free and Pro differ only once sales open.
+  const source = usePlan().plan?.source;
+  const topics = source === undefined || source === 'open' ? HELP_TOPICS.filter((t) => t.id !== 'plans') : HELP_TOPICS;
   const [topicId, setTopicId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -37,7 +41,7 @@ export default function HelpSheet() {
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          {HELP_TOPICS.map((t) => (
+          {topics.map((t) => (
             <button
               key={t.id}
               type="button"

@@ -9,6 +9,8 @@ import { deleteReceiptMemory } from '../lib/receipt/memory';
 import { resetReceipt } from '../lib/receipt/session';
 import { clearRef, recordReferral } from '../lib/invite';
 import { startPush, stopPush } from '../lib/push';
+import { clearPlan, startPlan } from '../lib/plan';
+import { clearUpgrade } from '../lib/upgrade';
 import { trackUserAction } from '../utils/analytics';
 import { clearLayers, goBack, pushLayer, startBackStack, stopBackStack } from '../lib/backStack';
 
@@ -30,7 +32,7 @@ export type Section = 'lists' | 'compare' | 'profile';
 
 const sectionOf = (screen: ScreenName): Section =>
   screen === 'lists' || screen === 'plan' ? 'lists' : screen === 'profile' ? 'profile' : 'compare';
-export type SheetName = 'currency' | 'region' | 'help' | null;
+export type SheetName = 'currency' | 'region' | 'help' | 'pro' | null;
 export type ScreenParams = Record<string, unknown>;
 
 interface StackEntry {
@@ -113,6 +115,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void startPush();
   }, [accountId]);
 
+  // Free or Pro (src/lib/plan.ts).
+  useEffect(() => (accountId ? startPlan(accountId) : undefined), [accountId]);
+
   const api: AppApi = useMemo(() => {
     const cur = stack[stack.length - 1];
     const toLists = () => {
@@ -174,8 +179,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         await clearShared();
         await clearLocalLists();
         await clearLocalCatalog();
-        if (authUser?.id) await deleteReceiptMemory(authUser.id);
+        if (authUser?.id) {
+          await deleteReceiptMemory(authUser.id);
+          clearPlan(authUser.id);
+        }
         clearRef();
+        clearUpgrade();
         try {
           localStorage.removeItem('spendless-recent-searches'); // SearchScreen's recent terms
         } catch {

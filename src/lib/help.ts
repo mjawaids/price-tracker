@@ -133,6 +133,17 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
   },
   {
+    id: 'plans',
+    title: 'Free and Pro',
+    icon: 'spark',
+    summary: 'What each plan includes',
+    body: [
+      'Free has unlimited lists, offline use, reminders, prices in your city, your own stores and prices, the best single store for a list, and 3 receipts a month. It also shows what splitting the list would save.',
+      'Pro adds the full Where to buy plans (cheapest split, delivered and fewer stops), changing and re-planning them, and unlimited receipts.',
+      'If Pro ends, your account moves to Free and keeps all your data. Your plan is in Profile, under Your plan.',
+    ],
+  },
+  {
     id: 'features',
     title: 'Use as much as you like',
     icon: 'sliders',
