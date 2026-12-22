@@ -42,6 +42,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          # Gradle's downloads: the Gradle files are generated, so this file stands for them.
+          cache: gradle
+          cache-dependency-path: .github/workflows/android.yml
 
       - uses: actions/setup-node@v7
         with:
@@ -125,8 +128,17 @@ jobs:
           "
           # Bubblewrap hides Gradle's output and fails on more than 1 MB of warnings: build
           # here first, so it's only left to sign.
-          ./gradlew assembleRelease bundleRelease --stacktrace 2> gradle-stderr.log \
-            || { tail -n 100 gradle-stderr.log; exit 1; }
+          # Maven Central sometimes answers GitHub's shared runners with 429: only a failed
+          # download is tried again (Gradle keeps what it already has), never a build error.
+          for wait in 30 90 0; do
+            ./gradlew assembleRelease bundleRelease --stacktrace 2> gradle-stderr.log && break
+            if [ "$wait" = 0 ] || ! grep -qE 'Received status code (429|5[0-9][0-9])|timed out|Connection reset' gradle-stderr.log; then
+              tail -n 100 gradle-stderr.log
+              exit 1
+            fi
+            echo "::warning::A dependency download failed; trying again in ${wait}s."
+            sleep "$wait"
+          done
           bubblewrap build --skipPwaValidation
           ls -la *.aab *.apk
 
