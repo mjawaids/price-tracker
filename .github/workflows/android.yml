@@ -93,7 +93,10 @@ jobs:
             pass="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
             echo "::add-mask::$pass"
             printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$jks"
-            if ! keytool -list -keystore "$jks" -storepass "$pass" -alias upload > /dev/null 2>&1; then
+            if ! why="$(keytool -list -keystore "$jks" -storepass "$pass" -alias upload 2>&1)"; then
+              # Tells a wrong password from a wrong or cut-off keystore, without showing either.
+              echo "$why" | grep -i error | head -n 3 || true
+              echo "Keystore secret: $(stat -c %s "$jks") bytes, sha256 $(sha256sum "$jks" | cut -c1-12)"
               echo "::error::The upload keystore doesn't open with ANDROID_UPLOAD_KEYSTORE_PASSWORD, or has no 'upload' key. Check both secrets."
               exit 1
             fi
