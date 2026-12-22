@@ -6,7 +6,7 @@ import type { CatalogProduct, CatalogStore } from '../../lib/compare/types';
 import { Icon, StoreDot } from '../ui';
 import type { IconName } from '../ui';
 import type { Line, NotProduct } from './receiptHelpers';
-import { localISO, shortDate } from './receiptHelpers';
+import { localISO, samePrice, shortDate } from './receiptHelpers';
 
 export const cardCls = 'bg-surface rounded-[22px] shadow-card';
 const groupTitleCls = 'm-0 text-[12.5px] font-extrabold tracking-[0.05em] uppercase text-ink-soft';
@@ -230,7 +230,7 @@ export function LineRow({
   }
 
   const name = product?.name ?? (line.group === 'medicine' ? tidyName(line.item.name) : raw);
-  const was = shelfPrice != null && Math.abs(shelfPrice - line.unitPrice) >= 1 && line.group !== 'already' ? shelfPrice : null;
+  const was = shelfPrice != null && !samePrice(shelfPrice, line.unitPrice) && line.group !== 'already' ? shelfPrice : null;
   const sub =
     line.group === 'already' && line.already
       ? `You added this price on ${shortDate(localISO(new Date(line.already.observedAt)))}`

@@ -70,7 +70,8 @@ The app has two sections: **Lists** (the default) and **Compare**.
   at, branches grouped by chain, add your own) and **Contribute** (add a price, add a
   product, add a receipt)
 - **Add a receipt**: a whole shop's prices in one go from order screenshots, a PDF
-  invoice, a photo of a till receipt or pasted text. It's read on the device (a one-time
+  invoice, a photo of a till receipt or pasted text. Reads receipts in rupees and US, UK and
+  European ones ($, £, €, decimal commas, items sold by weight). It's read on the device (a one-time
   ≈6 MB text reader for pictures and scanned PDFs, ≈2 MB for a PDF's own text; both
   self-hosted and kept for offline use) — the receipt is never uploaded, only the prices
   you confirm are saved. Medicines are saved as your own private products

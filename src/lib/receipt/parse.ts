@@ -3,6 +3,8 @@
 // each item's numbers are explained by arithmetic (qty × rate − discount = total), which
 // also tells a quantity from a row number, a GST column or a discount column.
 //
+// US, UK and European receipts are read by western.ts (`parseReceipt` picks).
+//
 // Layouts it was tuned on (all seen in Karachi receipts):
 //   "1x Name Rs. 140.00" / "7x Name Rs. 350.00" (line total)        — app screenshots
 //   "1 x Name 230.00" + the name again on the next line               — app screenshot
@@ -20,6 +22,7 @@ import { findDate } from './dates.ts';
 import type { ReceiptDate } from './dates.ts';
 import { hasLetters, money, toLines, tokenize, trailingAmounts } from './text.ts';
 import type { TextLine, Token } from './text.ts';
+import { looksWestern, parseWestern } from './western.ts';
 
 export interface ReceiptItem {
   id: string;
@@ -166,9 +169,27 @@ function sameName(a: string, b: string): boolean {
 /** Units the reader misreads: "600MI" → "600ml", "1Itr" → "1ltr". */
 const fixUnits = (s: string) => s.replace(/(\d\s?[mM])[I1|](?![a-zA-Z])/g, '$1l').replace(/(\d\s?)[I|](tr|TR)(?![a-zA-Z])/g, '$1l$2');
 
-/** Read a receipt. `now` is used for the date (tests pass a fixed one). */
+/**
+ * Read a receipt. `now` is used for the date (tests pass a fixed one). A receipt in
+ * rupees is read here; one with $, £, € or decimal commas in western.ts. With no sign
+ * either way, this reader keeps it unless the other explains it better.
+ */
 export function parseReceipt(raw: string | TextLine[], now: Date = new Date()): ParsedReceipt {
   const lines = toLines(raw);
+  const from = looksWestern(lines.map((l) => l.text));
+  if (from === 'no') return parseLocal(lines, now);
+  if (from === 'yes') {
+    const western = parseWestern(lines, now);
+    return western.items.length ? western : parseLocal(lines, now);
+  }
+  const local = parseLocal(lines, now);
+  // `addsUp` allows a rupee of rounding, so it proves nothing about a small total.
+  if (local.addsUp && local.itemsSum >= 200) return local;
+  const western = parseWestern(lines, now);
+  return western.items.length && (!local.items.length || western.addsUp) ? western : local;
+}
+
+function parseLocal(lines: TextLine[], now: Date): ParsedReceipt {
   const infos: Info[] = lines.map((l) => {
     // OCR reads "1x" as "lx" / "Ix" / "|x"
     const text = l.text.replace(/^[lI|]\s?[x×]\s/, '1x ');
