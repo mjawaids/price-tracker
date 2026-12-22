@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 // The Supabase project is shared with other apps; all SpendLess tables live in
 // their own schema. Every table query goes through this client, so pinning the
 // schema here keeps SpendLess out of `public` (Storage and Auth are unaffected).
-export const DB_SCHEMA = 'spendless';
+export const DB_SCHEMA = 'spendless_test'; // sandbox branch: the Paddle test copy
 
 const createSpendlessClient = (url: string, key: string) =>
   createClient(url, key, { db: { schema: DB_SCHEMA } });

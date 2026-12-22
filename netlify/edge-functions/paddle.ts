@@ -29,7 +29,7 @@ export default async (request: Request) => {
         // The older anon key is a JWT and goes here too; the newer publishable key doesn't.
         ...(SUPABASE_ANON_KEY.startsWith('eyJ') ? { authorization: `Bearer ${SUPABASE_ANON_KEY}` } : {}),
         'content-type': 'application/json',
-        'content-profile': 'spendless',
+        'content-profile': 'spendless_test', // sandbox branch
       },
       body: JSON.stringify({ p_body: body, p_signature: signature }),
     });

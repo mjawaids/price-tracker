@@ -1,0 +1,44 @@
+# Paddle sandbox copy: https://spendless-sandbox.netlify.app
+#
+# This branch is never merged. It is the app with its data in the spendless_test
+# schema, deployed to a separate Netlify project. Paddle's sandbox values are in
+# spendless_test.billing_settings. To test newer code, merge that code into this
+# branch and push.
+name: Deploy sandbox
+
+on:
+  push:
+    branches: [sandbox]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sandbox
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://xutrdyjoqthxqwejarpz.supabase.co
+      # The public (anon) key, the same one every visitor's browser gets.
+      VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh1dHJkeWpvcXRoeHF3ZWphcnB6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTIwMDA0MDIsImV4cCI6MjA2NzU3NjQwMn0.66rBgd_VN_yuXbOFechYdewc8_k2nD3qZPH4NazsLNE
+      VITE_APP_VERSION: sandbox
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check the Netlify token
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: test -n "$NETLIFY_AUTH_TOKEN" || { echo "::error::NETLIFY_AUTH_TOKEN is not a repository secret"; exit 1; }
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/write-edge-config.mjs
+      - name: Deploy to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: npx --yes netlify-cli@27.10.2 deploy --dir=dist --prod --no-build --site=075b6174-ce51-49f4-aba2-2eddf6e3e0b5 --message="sandbox ${GITHUB_SHA::7}"
