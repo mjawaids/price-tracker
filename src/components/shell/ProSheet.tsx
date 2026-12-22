@@ -9,7 +9,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useCompare } from '../../contexts/CompareContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { openCheckout } from '../../lib/paddle';
-import { FREE_RECEIPTS, planDate, PlanInfo, portalUrl, PRO_PRICE, refreshPlan, usePlan } from '../../lib/plan';
+import { FREE_RECEIPTS, markPaid, paymentPending, planDate, PlanInfo, portalUrl, PRO_PRICE, refreshPlan, usePlan } from '../../lib/plan';
 import { isPlayBuild } from '../../lib/playBuild';
 import type { BillingInterval } from '../../lib/upgrade';
 import { trackUserAction } from '../../utils/analytics';
@@ -101,7 +101,10 @@ export default function ProSheet() {
   const play = isPlayBuild();
   const [topic, go] = (app.sheetTopic ?? '').split(':');
   const [interval, setInterval_] = useState<BillingInterval>(topic === 'monthly' ? 'monthly' : 'yearly');
-  const [phase, setPhase] = useState<Phase>('choose');
+  const [phase, setPhase] = useState<Phase>(() =>
+    // Paid already and closed the sheet before Pro came on: never offer to pay again.
+    user && canBuy && paymentPending(user.id) ? 'slow' : 'choose',
+  );
   const live = useRef(true);
   useEffect(() => {
     live.current = true;
@@ -134,9 +137,21 @@ export default function ProSheet() {
   const buy = useCallback(async () => {
     if (!plan?.checkout || !user) return;
     setPhase('opening');
+    // The plan on this device can be old: read it first, so no one with Pro pays again.
+    const fresh = await refreshPlan();
+    if (!live.current) return;
+    if (!fresh || fresh.pro || !fresh.checkout) {
+      setPhase(fresh ? 'choose' : 'failed');
+      return;
+    }
+    if (paymentPending(user.id)) {
+      setPhase('slow');
+      return;
+    }
     track('checkout_opened', { interval });
-    const opened = await openCheckout(plan.checkout, interval, { id: user.id, email: user.email }, {
+    const opened = await openCheckout(fresh.checkout, interval, { id: user.id, email: user.email }, {
       completed: () => {
+        markPaid(user.id);
         track('checkout_completed', { interval });
         void confirm();
       },
@@ -149,10 +164,10 @@ export default function ProSheet() {
   // From the landing page's "Get Pro": straight to the checkout, once.
   const started = useRef(false);
   useEffect(() => {
-    if (go !== 'go' || started.current || !canBuy) return;
+    if (go !== 'go' || started.current || !canBuy || phase !== 'choose') return;
     started.current = true;
     void buy();
-  }, [go, canBuy, buy]);
+  }, [go, canBuy, buy, phase]);
 
   if (phase === 'done') {
     const own = !compare.isLive;
