@@ -36,13 +36,14 @@ const DETAIL = new RegExp(
 const INLINE = new RegExp(`\\s(?:(\\d{1,2})\\s*[x×@*]\\s*${SIGN}?\\s*(${NUM})|${SIGN}?(${NUM})\\s*${SIGN}?\\s*[x×*]\\s*(\\d{1,2}))$`, 'i');
 
 const COUNT = /^(?:total\s*(?:number\s*of\s*)?(?:items?|qty)|(?:number|no\.?|#)\s*(?:of\s*)?items|items?\s*(?:sold|count)|\d+\s*items?\b(?!.*[a-z]{3}.*\d[.,]\d{2}))/i;
+// Products that start like one of these stay items: Total Greek yogurt, Tip Top bread, bar soap.
 const SUMMARY: [SummaryKind, RegExp][] = [
   ['subtotal', /^(?:sub\s*-?\s*tot(?:al|aal|ale)?|zwischensumme|sous\s*-?\s*total|summe\s*netto)\b/i],
   ['discount', /^(?:total\s*(?:savings?|discounts?)|(?:[a-z']+\s+)?savings\b|discounts?\b|coupons?\b|(?:mfr|store|manufacturer)\s*coupon|promo(?:tion)?s?\b|vouchers?\b|you\s*saved|rabatt|preisvorteil|remise|descuento|sconto|korting)/i],
   ['tax', /^(?:(?:total\s*)?(?:sales\s*)?tax\b|(?:state|city|county|local)\s*tax|tax\s*\d|(?:incl\.?\s*)?(?:vat|mwst|ust|tva|iva|btw|gst|hst|pst|qst)\b)/i],
-  ['fee', /^(?:(?:carrier\s*|paper\s*|plastic\s*|shopping\s*)?bags?\s*(?:fee|charge|tax)|carrier\s*bags?\b|(?:bottle\s*|btl\s*)?deposit|btl\s*dep\b|crv\b|ca\s*redemp|(?:einweg|mehrweg)?\s*-?pfand|statiegeld|delivery\b|service\s*(?:fee|charge)|small\s*order|tip\b)/i],
-  ['total', /^(?:grand\s*total|order\s*total|totale?\b|totaal\b|gesamt(?:betrag|summe)?\b|summe\b|(?:zu\s*zahlen|zahlbetrag)\b|(?:net\s*)?(?:a|à)\s*payer|(?:amount|balance)\s*(?:due|to\s*pay)|balance\b|to\s*pay\b|te\s*betalen|importe\b)/i],
-  ['payment', /^(?:cash\b|change\b|(?:debit|credit|gift|bank)\s*(?:card|tend)?\b|card\b|visa\b|master\s*card|amex|american\s*express|maestro|girocard|ec[\s-]*(?:cash|karte)|kartenzahlung|contactless|paid\b|payment|tender|bar\s|bar$|gegeben|r[uü]ckgeld|carte\b|cb\b|esp[eè]ces|rendu|efectivo|tarjeta|cambio|contant[ei]|resto\b|bancomat|pin\b|wisselgeld)/i],
+  ['fee', /^(?:(?:carrier\s*|paper\s*|plastic\s*|shopping\s*)?bags?\s*(?:fee|charge|tax)|carrier\s*bags?\b|(?:bottle\s*|btl\s*)?deposit|btl\s*dep\b|crv\b|ca\s*redemp|(?:einweg|mehrweg)?\s*-?pfand|statiegeld|delivery\b(?!\s*pizza)|service\s*(?:fee|charge)|small\s*order|tip\b(?!\s*top))/i],
+  ['total', /^(?:grand\s*total|order\s*total|totale?\b(?!\s*(?:\d+(?:[.,]\d+)?\s*%|fage|greek|yog))|totaal\b|gesamt(?:betrag|summe)?\b|summe\b|(?:zu\s*zahlen|zahlbetrag)\b|(?:net\s*)?(?:a|à)\s*payer|(?:amount|balance)\s*(?:due|to\s*pay)|balance\b(?!\s*bars?\b)|to\s*pay\b|te\s*betalen|importe\b)/i],
+  ['payment', /^(?:cash\b(?!\s*(?:&|and\b))|change\b(?!\s*mat)|(?:debit|credit|gift|bank)\s*(?:card|tend)?\b|card\b(?!\s*holder)|visa\b|master\s*card|amex|american\s*express|maestro|girocard|ec[\s-]*(?:cash|karte)|kartenzahlung|contactless|paid\b|payment|tender|bar(?=\s*(?:$|[$£€]|eur\b|-?\d+[.,]\d{2}))|gegeben|r[uü]ckgeld|carte\b|cb\b|esp[eè]ces|rendu|efectivo|tarjeta|cambio|contant[ei]|resto\b|bancomat|pin\b|wisselgeld)/i],
 ];
 /** Never an item, even with a price-like number on the line. */
 const META = /^(?:tel\b|phone|fax|store\s*(?:#|no|number)|st\s*#|op\s*#|te\s*#|tr\s*#|tc\s*#|ref\s*#|trans(?:action)?\b|receipt\b|invoice|order\s*(?:#|no|number|date)|date\b|time\b|datum|uhrzeit|cashier|manager|served\s*by|vat\s*(?:no|reg|number)|www\.|https?:|thank|points\b|member\s*(?:#|no|id)|auth|account|approval|aid\b|void\b|regular\s*price|reg\s*price|was\b)/i;
@@ -102,7 +103,7 @@ function splitCode(raw: string): { name: string; code: string | null } {
     code = lead[1];
     s = s.slice(lead[0].length);
   }
-  const bar = s.match(/\s(\d{8,14})(?:\s+[a-z]{1,2})?(?=\s|$)/i);
+  const bar = s.match(/\s(\d{8,14})(?:\s*[a-z]{1,2})?(?=\s|$)/i);
   if (bar) {
     code = code ?? bar[1];
     s = s.replace(bar[0], '');
@@ -160,7 +161,11 @@ export function parseWestern(lines: TextLine[], now: Date): ParsedReceipt {
     item.unitPrice = money(d.rate);
     // Weighed: the price is for one lb or kg, and the name says so.
     if (d.weight) item.name = parseSize(item.name) ? item.name : `${item.name} 1 ${d.weight}`;
-    else item.quantity = d.qty;
+    else {
+      item.quantity = d.qty;
+      // "2 TOASTIE 2.80" + "2 @ 1.40": the 2 in front is the same quantity
+      if (item.name.startsWith(`${d.qty} `)) item.name = item.name.slice(String(d.qty).length + 1);
+    }
     item.consistent = true;
     item.lines.push(d.text);
     item.confidence = minConf(item.confidence, d.confidence);
