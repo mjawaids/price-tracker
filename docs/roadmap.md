@@ -8,8 +8,7 @@ and what's planned. Start here in a new chat; `CLAUDE.md` describes the code as 
 - **Intuitive and self-explaining**: a smooth, uncluttered flow with only the features
   people use, so they keep using it instead of churning.
 - **Global audience**: no longer Karachi/Pakistan-only.
-- **Some small revenue eventually**: pricing is being worked on separately; leave
-  `/pricing` alone unless asked.
+- **Revenue**: SpendLess Pro, $3.99 a month or $29.99 a year (decided Dec 22, 2026).
 
 Usage on 2026-10-16 (read-only SQL):
 - 1 person with lists, 2 lists
@@ -139,11 +138,11 @@ The feature needs:
 - There's no library yet, and all strings are inline English.
 - `src/lib/categories.ts`, `src/lib/groceryDictionary.ts` and `src/lib/compare/itemTypes.ts` are tuned for Pakistan (English plus romanized Urdu).
 
-### Pricing / a paid tier
+### SpendLess Pro
 
-- `/pricing` is static copy for the old product.
-- The legal pages name Paddle as the Merchant of Record.
-- There's no payment code or subscription flag anywhere.
+- Built: tiers, limits, Paddle checkout and the Play-safe switch (CLAUDE.md, "SpendLess Pro").
+- To open sales: the steps in `docs/deployment.md`, "SpendLess Pro".
+- Not built, so never advertised: price history, export, price alerts, shared family lists.
 
 ### Automatic duplicate merges
 

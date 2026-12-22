@@ -173,8 +173,8 @@ export type DuplicateResult = { ok: api.DuplicateReport } | 'already' | 'limit' 
 export type ReceiptSaveResult =
   /** `productIds`: the product each row was saved to, in order (given, reused or new). */
   | { ok: true; ids: string[]; productIds: string[]; accepted: number; pending: number }
-  /** offline · rate_limit (500 a day) · denied (refused by a policy, e.g. a date over 90 days) · error */
-  | { ok: false; reason: 'offline' | 'rate_limit' | 'denied' | 'error' };
+  /** offline · rate_limit (500 a day) · free_limit (Free's receipts for this month are used) · denied (refused by a policy, e.g. a date over 90 days) · error */
+  | { ok: false; reason: 'offline' | 'rate_limit' | 'free_limit' | 'denied' | 'error' };
 
 const newestFirst = (a: CurrentPrice, b: CurrentPrice) => Date.parse(b.observedAt) - Date.parse(a.observedAt);
 
@@ -767,7 +767,7 @@ export const CompareProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const code = error instanceof api.ApiError ? error.code : null;
         console.error('Saving receipt prices failed:', code ?? (error instanceof Error ? error.message : error));
         const offline = typeof navigator !== 'undefined' && !navigator.onLine;
-        return { ok: false, reason: code === '54000' ? 'rate_limit' : code === '42501' ? 'denied' : offline ? 'offline' : 'error' };
+        return { ok: false, reason: code === '54000' ? 'rate_limit' : code === 'PT402' ? 'free_limit' : code === '42501' ? 'denied' : offline ? 'offline' : 'error' };
       }
       const pending = saved.reports.filter((r) => r.status === 'pending').length;
       track('receipt_saved', { count: saved.reports.length, pending });

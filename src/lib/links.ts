@@ -1,6 +1,10 @@
 // Outbound links. UTM tags tell us (on ibexoft.com) where in SpendLess a visit came from.
 
+import { isPlayBuild } from './playBuild';
+
 const IBEXOFT = 'https://ibexoft.com';
+/** Support by email: only inside the Google Play app (see supportUrl). */
+const SUPPORT_EMAIL = 'support@ibexoft.com';
 
 const tagged = (url: string, campaign: string, content: string): string => {
   const params = new URLSearchParams({
@@ -13,10 +17,14 @@ const tagged = (url: string, campaign: string, content: string): string => {
 };
 
 /** Where the support link was clicked; becomes `utm_content`. */
-export type SupportPlacement = 'auth' | 'site_footer' | 'app_profile' | 'pricing_page' | 'privacy_page' | 'refund_page' | 'bot_page';
+export type SupportPlacement = 'auth' | 'site_footer' | 'app_profile' | 'pricing_page' | 'privacy_page' | 'refund_page' | 'terms_page' | 'bot_page';
 
+/**
+ * The support page; inside the Google Play app an email instead, because ibexoft.com leads
+ * to pages that sell Pro (src/lib/playBuild.ts).
+ */
 export const supportUrl = (placement: SupportPlacement): string =>
-  tagged(`${IBEXOFT}/contact`, 'support', placement);
+  isPlayBuild() ? `mailto:${SUPPORT_EMAIL}?subject=SpendLess` : tagged(`${IBEXOFT}/contact`, 'support', placement);
 
 /**
  * A store's website, tagged as a SpendLess referral — or null unless it's a

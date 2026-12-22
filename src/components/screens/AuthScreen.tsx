@@ -5,6 +5,7 @@ import { Icon, GoogleIcon, Btn, IconName } from '../ui';
 import { supportUrl } from '../../lib/links';
 import { InstallButton } from '../shell/Install';
 import { inviterName, pendingRef } from '../../lib/invite';
+import { wantsSignup } from '../../lib/upgrade';
 
 const FEATURES: [IconName, string, string][] = [
   ['lists', 'Quick lists', 'No brands or sizes needed. Items find their aisle.'],
@@ -85,8 +86,8 @@ function BrandPanel({ big }: { big?: boolean }) {
 
 function AuthForm() {
   const { signIn, signUp, signInWithGoogle, resetPassword } = useAuth();
-  // Opened from an invite: most likely a new account.
-  const [mode, setMode] = useState<'signin' | 'signup'>(() => (pendingRef() ? 'signup' : 'signin'));
+  // Opened from an invite or the landing page: most likely a new account.
+  const [mode, setMode] = useState<'signin' | 'signup'>(() => (pendingRef() || wantsSignup() ? 'signup' : 'signin'));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
@@ -233,7 +234,7 @@ export default function AuthScreen() {
         <div className="flex items-center justify-center overflow-auto" style={{ padding: 40 }}>
           <div>
             <div className="mb-[26px]">
-              <h2 className="m-0 font-display font-extrabold text-[27px] tracking-[-0.02em]">Welcome back</h2>
+              <h2 className="m-0 font-display font-extrabold text-[27px] tracking-[-0.02em]">{wantsSignup() ? 'Create your account' : 'Welcome back'}</h2>
               <p className="m-0 mt-1 text-ink-faint text-[14.5px]">Sign in to sync your lists and see where to buy them for less.</p>
             </div>
             <AuthForm />

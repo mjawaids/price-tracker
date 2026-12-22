@@ -176,6 +176,43 @@ than 90 days are deleted). The log (public) prints counts and HTTP statuses only
 - **GitHub disables scheduled workflows after 60 days without repository activity.**
   If it stops, open *Actions → Push reminders* and click *Enable workflow*.
 
+## SpendLess Pro (Paddle)
+Until sales are opened, everyone has everything and nothing is for sale. To open sales:
+
+1. **Paddle**, catalogue: *SpendLess Pro* with two recurring prices, **$3.99 per month** and
+   **$29.99 per year**. Keep both `pri_…` ids. If a price changes, change `PRO_PRICE` in
+   `src/lib/plan.ts` too.
+2. **Paddle**, checkout settings: `spendless.ibexoft.com` approved as a website, and a
+   default payment link on an approved domain. Without one the checkout doesn't open.
+3. **Paddle**, authentication: a **client-side token** (`live_…`). It's public.
+4. **Paddle**, notifications: a webhook destination
+   `https://velvety-rabanadas-f4e189.netlify.app/api/paddle` with every `subscription.*`
+   event. Not the public domain: Cloudflare may refuse Paddle's servers. Keep its secret.
+5. The link of Paddle's **customer portal** (members change cards and cancel there).
+6. **Supabase → Vault**: a secret named `spendless_paddle_webhook_secret` with the
+   destination's secret. Add it in the dashboard, never in a file or a chat.
+7. **Supabase → SQL editor**: fill in the settings. Sales stay closed.
+   ```sql
+   UPDATE spendless.billing_settings SET
+     client_token = 'live_…', price_monthly = 'pri_…', price_yearly = 'pri_…',
+     portal_url = 'https://….paddle.com/…';
+   ```
+8. Open sales. From this moment new accounts are Free or paid, and every account made
+   before it has Pro free for 12 months, so set it once and don't move it.
+   ```sql
+   UPDATE spendless.billing_settings SET sales_opened_at = now();
+   ```
+9. Buy a plan with a new account, check that Profile → Your plan says Pro, then cancel it.
+
+To stop selling, set `sales_opened_at = NULL` (everyone has everything again). Restore the
+**same** date to reopen: the beta year counts from it.
+
+To try it without real money, use a separate Supabase project with `environment = 'sandbox'`,
+a `test_…` token and sandbox prices. Don't put the live project in sandbox.
+
+The Android app must open `/?source=play` and use the package `com.ibexoft.spendless`
+(`src/lib/playBuild.ts`), and should not claim `/get-pro` links.
+
 ## Price import (daily)
 
 [`.github/workflows/price-import.yml`](../.github/workflows/price-import.yml) runs

@@ -39,6 +39,7 @@ import { deliveryFeeFor } from '../../lib/compare/optimizer';
 import { InstallPill } from '../shell/Install';
 import { PushPrompt } from './pushParts';
 import { usePushPrompt } from './pushHelpers';
+import { usePlan } from '../../lib/plan';
 
 // Compare's item sheet loads on first use (keeps Lists' start-up small).
 const ItemChoiceSheet = lazy(() => import('./compareSheets').then((m) => ({ default: m.ItemChoiceSheet })));
@@ -279,10 +280,13 @@ export default function ListsScreen() {
     setOpenId(null);
     setChoiceFor(id);
   };
+  const { pro } = usePlan();
   const changeItemStore = () => {
     const id = openId;
     setOpenId(null);
-    setPlanStoreFor(id);
+    // Moving items between stores is part of Pro.
+    if (pro) setPlanStoreFor(id);
+    else app.openSheet('pro');
   };
   const openPlan = () => {
     markHintSeen('whereToBuy');

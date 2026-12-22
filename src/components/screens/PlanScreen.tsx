@@ -8,7 +8,7 @@ import { trackUserAction } from '../../utils/analytics';
 import { useAuth } from '../../contexts/AuthContext';
 import { InviteSheet } from './inviteSheet';
 import { useHint } from '../../hooks/useHint';
-import { applyMoves, OptStore, Plan, PlanLineInput } from '../../lib/compare/optimizer';
+import { applyMoves, OptStore, Plan, PlanLineInput, PlanSet } from '../../lib/compare/optimizer';
 import { ResolvedItem } from '../../lib/compare/resolve';
 import { choiceLabel, deliveryLabel, deliveryNote, minOrderNote } from '../../lib/compare/describe';
 import { storeLink } from '../../lib/links';
@@ -17,6 +17,8 @@ import { ItemChoiceSheet, StoreFormSheet, StoresSheet } from './compareSheets';
 import { CompareNotice, FreshnessNote, StoreName } from './compareParts';
 import { productSizeText, sectionLabel, splitStoreName } from './compareHelpers';
 import { PlanLineSheet } from './planStoreSheet';
+import { ProCard } from '../shell/ProCard';
+import { usePlan } from '../../lib/plan';
 
 type OptionId = 'cheapest' | 'oneStop' | 'delivered' | 'fewerStops';
 
@@ -96,7 +98,17 @@ export default function PlanScreen() {
 
   const { planFor } = compare;
   const result = useMemo(() => planFor(items), [planFor, items]);
-  const { set, resolved } = result;
+  const { resolved } = result;
+  // Free: the best single store and what splitting the list would save. The other plans,
+  // and moving items between stores, are Pro.
+  const { pro, loading: planLoading } = usePlan();
+  const full = result.set;
+  const set = useMemo<PlanSet>(() => {
+    if (pro) return full;
+    const single = full.cheapest && full.cheapest.stores.length > 1 ? full.oneStop : full.cheapest;
+    return { ...full, cheapest: single, oneStop: null, delivered: null, fewerStops: null, savings: 0, baseline: single === full.cheapest ? full.baseline : null };
+  }, [pro, full]);
+  const split = !pro && full.cheapest && full.cheapest.stores.length > 1 ? full.cheapest : null;
   const byId = useMemo(() => new Map(resolved.map((r) => [r.item.id, r])), [resolved]);
   const { storeById } = compare;
   const planStores = useMemo(
@@ -261,10 +273,28 @@ export default function PlanScreen() {
     </div>
   );
 
-  if (!compare.ready) return wrap(<PlanSkeleton />);
+  const moreItems = split ? split.covered.length - (set.cheapest?.covered.length ?? 0) : 0;
+  const splitCard = split ? (
+    <ProCard
+      title={
+        full.savings > 0.5
+          ? `Save ${compare.fmt(full.savings)} by splitting this list`
+          : moreItems > 0
+            ? `Get ${moreItems} more ${moreItems === 1 ? 'item' : 'items'} by splitting this list`
+            : 'Split this list across stores'
+      }
+      body={`Pro shows which of ${split.stores.length} stores to buy each item at, delivery included, and lets you change the plan.`}
+    />
+  ) : !pro && full.delivered ? (
+    <ProCard title="Have it all delivered" body="Pro adds a plan that uses online stores only, and lets you change any plan." />
+  ) : null;
+
+  if (!compare.ready || planLoading) return wrap(<PlanSkeleton />);
   if (!items.length) {
     return wrap(<EmptyState icon="lists" title="Nothing to plan yet" body="Add a few items to your list, then come back to see where they’re cheapest." cta="Back to my list" onCta={back} />);
   }
+  // Free, and no single store can take the order (minimum orders): only a split works.
+  if (!set.cheapest && split) return wrap(<div style={{ padding: compact ? '8px 16px 32px' : '8px 28px 40px' }}>{splitCard}</div>);
   if (!set.cheapest) {
     const noStores = !compare.consideredStores.length;
     return wrap(
@@ -372,6 +402,8 @@ export default function PlanScreen() {
           </div>
         )}
 
+        {splitCard}
+
         {savings > 0.5 && showInviteNudge && (
           <div className="flex items-center gap-3 rounded-[18px] bg-accent-wash" style={{ padding: '12px 6px 12px 14px' }}>
             <span className="grid place-items-center bg-surface shrink-0" style={{ width: 40, height: 40, borderRadius: 12 }}>
@@ -379,7 +411,7 @@ export default function PlanScreen() {
             </span>
             <div className="flex-1 min-w-0">
               <div className="font-extrabold text-[15px] leading-snug">Know someone who shops here?</div>
-              <div className="text-[13px] text-ink-soft leading-snug">Send them SpendLess — it’s free.</div>
+              <div className="text-[13px] text-ink-soft leading-snug">Send them SpendLess. Lists are free.</div>
             </div>
             <button
               type="button"
@@ -480,8 +512,8 @@ export default function PlanScreen() {
                         <li key={l.key} className="flex items-start justify-between gap-3" style={{ padding: '8px 0' }}>
                           <button
                             type="button"
-                            onClick={() => setLineFor(l.key)}
-                            aria-label={`${r?.item.name ?? 'Item'}: change where to buy it`}
+                            onClick={() => (pro ? setLineFor(l.key) : setChoiceFor(l.key))}
+                            aria-label={`${r?.item.name ?? 'Item'}: ${pro ? 'change where to buy it' : 'change the product'}`}
                             className="flex-1 min-w-0 text-left"
                           >
                             <span className="flex items-center gap-1.5 flex-wrap">
@@ -562,7 +594,7 @@ export default function PlanScreen() {
       <div className="flex-1" />
       <div className="sticky bottom-0 z-10 bg-paper border-t border-line safe-bottom flex flex-col gap-1.5" style={{ padding: '12px 16px 14px' }}>
         <Btn full size="lg" onClick={use} disabled={!current || !list}>
-          Use this plan
+          {pro ? 'Use this plan' : 'Use this store'}
         </Btn>
         <button
           type="button"

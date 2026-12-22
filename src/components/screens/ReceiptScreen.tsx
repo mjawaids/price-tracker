@@ -12,7 +12,9 @@ import { lastStore } from '../../lib/receipt/memory';
 import { OCR_MB, readerDownloaded } from '../../lib/receipt/ocr';
 import { getReceipt, resetReceipt, setReceipt, useReceipt } from '../../lib/receipt/session';
 import type { ReceiptSource, ReceiptState, RowEdit } from '../../lib/receipt/session';
+import { planDate, refreshPlan, usePlan } from '../../lib/plan';
 import { Btn, Icon, Toast } from '../ui';
+import { ProCard } from '../shell/ProCard';
 import { CompareNotice } from './compareParts';
 import { canShare } from './compareHelpers';
 import { SuggestShopSheet } from './suggestSheet';
@@ -37,6 +39,17 @@ import { ChooseProductSheet, DateSheet, EditRowSheet, PasteSheet, ReaderConsentS
 const track = (action: string, details: Record<string, unknown>) => {
   if (typeof window !== 'undefined' && typeof window.gtag !== 'undefined') trackUserAction(action, details);
 };
+
+/** Free has saved its receipts for this month. */
+function ReceiptLimitCard() {
+  const { plan } = usePlan();
+  return (
+    <ProCard
+      title={`You’ve added ${plan?.receipts_limit ?? 3} receipts this month`}
+      body={`You can add more from ${plan ? planDate(plan.resets_at) : 'next month'}. Pro has no monthly limit. Adding prices by hand is always free.`}
+    />
+  );
+}
 
 /** Compare → Contribute → Add a receipt: read a receipt on the device, check it, save its prices. */
 export default function ReceiptScreen() {
@@ -123,6 +136,7 @@ function StartStep({ onBack, onPaste }: { onBack: () => void; onPaste: () => voi
   const pickRef = useRef<HTMLInputElement>(null);
   const pdfRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
+  const { receiptsLeft } = usePlan();
   // A camera tile only where there's likely a camera to point (phones, tablets).
   const touch = useMemo(() => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches, []);
 
@@ -153,7 +167,17 @@ function StartStep({ onBack, onPaste }: { onBack: () => void; onPaste: () => voi
       <p className="m-0 mt-[18px] mx-0.5 text-[15px] leading-relaxed text-ink-soft">
         Add a whole shop’s prices in one go — from an order screenshot, a PDF invoice, a photo of a till receipt, or copied text.
       </p>
-      <div className="flex flex-col gap-2.5 mt-[18px]">
+      {receiptsLeft === 0 && (
+        <div className="mt-[18px]">
+          <ReceiptLimitCard />
+        </div>
+      )}
+      {!!receiptsLeft && (
+        <p className="m-0 mt-3 mx-0.5 text-[13.5px] font-semibold text-ink-soft">
+          {receiptsLeft} {receiptsLeft === 1 ? 'receipt' : 'receipts'} left this month on Free
+        </p>
+      )}
+      <div className={`flex flex-col gap-2.5 mt-[18px] ${receiptsLeft === 0 ? 'hidden' : ''}`}>
         <SourceTile icon="image" title="Screenshot or image" sub={karachi ? 'Order screens from Imtiaz, Chase Up or Pandamart work best' : 'Order screens from grocery apps work best'} onClick={() => pickRef.current?.click()} />
         <SourceTile icon="file" title="PDF" sub="An invoice from an email or app" onClick={() => pdfRef.current?.click()} />
         {touch && <SourceTile icon="camera" title="Take a photo" sub="A till receipt, flat and well lit" onClick={() => cameraRef.current?.click()} />}
@@ -318,7 +342,7 @@ function FailedStep({ r, onBack, onPaste }: { r: ReceiptState; onBack: () => voi
 
 // ── 4/5/12 · Review ──────────────────────────────────────────────────────────
 type SheetState = { kind: 'store' } | { kind: 'date' } | { kind: 'share' } | { kind: 'choose'; id: string } | { kind: 'edit'; id: string } | null;
-type SaveError = 'error' | 'rate_limit' | 'denied' | null;
+type SaveError = 'error' | 'rate_limit' | 'free_limit' | 'denied' | null;
 
 const GROUPS: { id: Group; title: string; icon?: 'pill' }[] = [
   { id: 'ready', title: 'Ready to save' },
@@ -338,6 +362,8 @@ function ReviewStep({ r, wide, onBack }: { r: ReceiptState; wide: boolean; onBac
   const [notOpen, setNotOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<SaveError>(null);
+  const { receiptsLeft } = usePlan();
+  const limited = receiptsLeft === 0;
   const moreRef = useRef<HTMLInputElement>(null);
   const uid = user?.id ?? null;
 
@@ -430,6 +456,8 @@ function ReviewStep({ r, wide, onBack }: { r: ReceiptState; wide: boolean; onBac
     setSaveError(null);
     const out = await saveReceipt(compare, uid, store, getReceipt(), lines);
     setSaving(false);
+    // The month's count changed, or it's more than this device knew.
+    if (out.ok || out.reason === 'free_limit') void refreshPlan();
     if (out.ok) {
       setReceipt({ step: { name: 'saved', saved: out.saved } });
       return;
@@ -555,7 +583,11 @@ function ReviewStep({ r, wide, onBack }: { r: ReceiptState; wide: boolean; onBac
           : 'Nothing ticked to save';
   const saveSub = store ? `${privateStore ? `Only you see prices at ${store.name}` : `Shared with others at ${store.name}`}${toCheck ? ` · ${toCheck} still to check` : ''}` : null;
 
-  const saveBox = (
+  const saveBox = limited || saveError === 'free_limit' ? (
+    <div role="status">
+      <ReceiptLimitCard />
+    </div>
+  ) : (
     <div className="flex flex-col gap-2">
       {offline && <CompareNotice icon="wifiOff" title="You’re offline" body="Your receipt stays here. Connect to save the prices — nothing is lost." />}
       {saveError && (
@@ -782,6 +814,7 @@ function SavedStep({ r, onDone }: { r: ReceiptState; onDone: () => void }) {
     setUndoing(true);
     const ok = await compare.retractReports(s.storeId, s.ids, s.productIds);
     setUndoing(false);
+    if (ok) void refreshPlan();
     if (ok) setReceipt({ step: { name: 'review' } });
     else setToast('Couldn’t undo — check your connection and try again.');
   };

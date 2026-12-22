@@ -1,7 +1,7 @@
 import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import UpdatePrompt from './components/shell/UpdatePrompt';
 // Listens for the browser's install offer before anything renders.
 import './lib/install';
@@ -9,10 +9,18 @@ import './index.css';
 import { Privacy, Refund, Terms, Pricing, Bot } from './pages/lazy';
 import { APP_VERSION } from './lib/version';
 import { captureRef } from './lib/invite';
+import { initPlayBuild, isPlayBuild } from './lib/playBuild';
+import { captureUpgrade } from './lib/upgrade';
 
 // Expose the build on <html data-app-version> (handy for support). It also keeps
 // the version string in the entry bundle, which the deploy smoke test checks.
 document.documentElement.dataset.appVersion = APP_VERSION;
+
+// First: the Google Play app is recognised by how it was opened (src/lib/playBuild.ts).
+initPlayBuild();
+
+// Opened from the landing page to sign up or buy Pro (`/?auth=signup`, `/get-pro`).
+captureUpgrade();
 
 // Opened from an invite link (`/?ref=<code>`): keep the code for sign-up.
 captureRef();
@@ -41,7 +49,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/refund" element={<Refund />} />
           <Route path="/terms" element={<Terms />} />
-          <Route path="/pricing" element={<Pricing />} />
+          <Route path="/pricing" element={isPlayBuild() ? <Navigate to="/" replace /> : <Pricing />} />
           <Route path="/bot" element={<Bot />} />
         </Routes>
       </Suspense>

@@ -131,6 +131,13 @@ jobs:
           VITE_APP_COMMIT: ${{ github.sha }}
         run: npm run build
 
+      # The Paddle webhook relay (netlify/edge-functions/paddle.ts) calls the public API.
+      - name: Give the edge functions the public API address
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: node scripts/write-edge-config.mjs
+
       - name: Deploy to Netlify
         id: netlify
         env:
@@ -200,6 +207,15 @@ jobs:
           else
             echo "::warning::/api/geo didn't answer with JSON: the edge function may not have been deployed (netlify/edge-functions/geo.ts)"
           fi
+          # SpendLess Pro: the webhook relay must refuse an unsigned and a wrongly signed event
+          # (503 = the webhook secret isn't in Vault yet, fine until sales open).
+          unsigned="$(curl -sS -o /dev/null -w '%{http_code}' -X POST -d '{}' "$ORIGIN_URL/api/paddle" || true)"
+          forged="$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'Paddle-Signature: ts=1;h1=00' -d '{}' "$ORIGIN_URL/api/paddle" || true)"
+          case "$unsigned $forged" in
+            '401 401') echo "Paddle webhook ✔" ;;
+            '401 503') echo "::notice::Paddle webhook is up; its secret isn't in Vault yet (docs/deployment.md, SpendLess Pro)" ;;
+            *) echo "::warning::/api/paddle answered '$unsigned' unsigned and '$forged' wrongly signed, not 401 (netlify/edge-functions/paddle.ts)" ;;
+          esac
           # A share that reaches the network is sent back to the app (no service worker yet).
           share="$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -X POST -F text=smoke "$ORIGIN_URL/share-receipt" || true)"
           case "$share" in

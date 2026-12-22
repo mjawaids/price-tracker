@@ -12,7 +12,10 @@ import { CurrencySheet } from '../screens/sheets';
 import { currencyChipLabel } from '../../utils/currency';
 import { InstallBanner, InstallSidebarCta } from './Install';
 import { WhatsNewSheet } from '../onboarding/WhatsNewSheet';
+import { ProNotice } from '../onboarding/ProNotice';
 import { EdgeBack } from './EdgeBack';
+import { usePlan } from '../../lib/plan';
+import { clearUpgrade, pendingUpgrade } from '../../lib/upgrade';
 
 import ListsScreen from '../screens/ListsScreen';
 
@@ -32,6 +35,7 @@ const ContributionsScreen = lazy(() => import('../screens/ContributionsScreen'))
 const HelpSheet = lazy(() => import('./HelpSheet'));
 const RegionSheet = lazy(() => import('../screens/compareSheets').then((m) => ({ default: m.RegionSheet })));
 const FirstRun = lazy(() => import('../onboarding/FirstRun'));
+const ProSheet = lazy(() => import('./ProSheet'));
 const SharedReceiptSheet = lazy(() => import('./SharedReceiptSheet'));
 
 const SCREENS: Record<ScreenName, ComponentType> = {
@@ -407,7 +411,7 @@ export default function Shell() {
   const app = useApp();
   const compare = useCompare();
   const compareOn = useFeatures().compare;
-  const { settings } = useSettings();
+  const { settings, updateSettings } = useSettings();
   const firstRun = !settings.setupDone;
   const { compact, isTablet } = useBreakpoint();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -422,6 +426,19 @@ export default function Shell() {
     if (shareParam) navigate({ search: '' }, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Came from the landing page's "Get Pro": once the first run is done and the plan is
+  // known, open the checkout. Compare prices goes on, since that's what Pro adds to.
+  const { plan } = usePlan();
+  const planKnown = !!plan;
+  const [upgrade, setUpgrade] = useState(pendingUpgrade);
+  useEffect(() => {
+    if (!upgrade || firstRun || !planKnown) return;
+    clearUpgrade();
+    setUpgrade(null);
+    updateSettings({ features: { ...settings.features, whereToBuy: true, receipts: true } });
+    app.openSheet('pro', `${upgrade}:go`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [upgrade, firstRun, planKnown]);
   // Compare prices turned off while a Compare screen was open: back to Lists.
   useEffect(() => {
     if (!compareOn && app.section === 'compare') app.openSection('lists');
@@ -507,7 +524,13 @@ export default function Shell() {
           <RegionSheet open onClose={() => app.openSheet(null)} />
         </Suspense>
       )}
-      <WhatsNewSheet />
+      {!upgrade && app.sheet !== 'pro' && <WhatsNewSheet />}
+      <ProNotice wait={firstRun || !!upgrade || !!shared || app.sheet !== null} />
+      {app.sheet === 'pro' && (
+        <Suspense fallback={null}>
+          <ProSheet />
+        </Suspense>
+      )}
       {app.sheet === 'help' && (
         <Suspense fallback={null}>
           <HelpSheet />

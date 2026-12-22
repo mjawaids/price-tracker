@@ -10,6 +10,7 @@
 // Imported from src/main.tsx before React renders so the event is never missed.
 import { useSyncExternalStore } from 'react';
 import { trackEvent } from '../utils/analytics';
+import { isPlayBuild } from './playBuild';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -57,6 +58,8 @@ const DISPLAY_MODES = ['standalone', 'fullscreen', 'minimal-ui', 'window-control
 
 function isStandalone(): boolean {
   if (typeof window === 'undefined') return false;
+  // The Google Play app is the installed app, also when Android opens it with a browser bar.
+  if (isPlayBuild()) return true;
   // iOS Safari's home-screen apps report this instead of display-mode.
   if ((navigator as Navigator & { standalone?: boolean }).standalone === true) return true;
   return DISPLAY_MODES.some((m) => window.matchMedia?.(`(display-mode: ${m})`).matches);

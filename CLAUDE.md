@@ -94,7 +94,7 @@ Context-based (no Redux). Providers in `src/contexts/`:
   `withdrawDuplicate(id)`.
   Cached per user in IndexedDB (`src/lib/compare/cache.ts`) so plans work offline
 - `AppContext` — navigation stack, section, screen enum, app-level sheets
-  (`currency`, `region`, `help` + topic), sign-out
+  (`currency`, `region`, `help` + topic, `pro` + interval), sign-out
 - `OnboardingContext` — Where to buy walkthrough (`ONBOARDING_VERSION`, opened from
   `PlanScreen`) + contextual tips (`useHint`)
 - `SettingsContext` — currency, `regionId` (null = not chosen, `'other'` = a city
@@ -169,6 +169,35 @@ Context-based (no Redux). Providers in `src/contexts/`:
   products known to be another type ("eggs" never shows egg noodles).
 - Help: `src/lib/help.ts` topics in a lazy `HelpSheet` (`app.openSheet('help', id)`);
   `WhatsNewSheet` once per existing user (`spendless-whatsnew:<uid>`).
+
+### SpendLess Pro (Free / Pro, Paddle)
+- **Free**: unlimited lists, offline, reminders, city prices, own stores and prices, the
+  best single store for a list plus what a split would save, 3 receipts a month.
+  **Pro** ($3.99 a month / $29.99 a year, `PRO_PRICE` in `src/lib/plan.ts`): full Where to
+  buy plans (cheapest split, delivered, fewer stops), editing and re-planning them,
+  unlimited receipts. Accounts made before sales opened have Pro free for 12 months.
+  Never list a feature the app doesn't have.
+- **Launch switch**: nothing is limited or sold until `billing_settings.sales_opened_at` is
+  set (`source: 'open'`; steps in `docs/deployment.md`, "SpendLess Pro").
+- `src/lib/plan.ts`: a module store (`usePlan()`: `pro`, `canBuy`, `receiptsLeft`, `loading`)
+  over `rpc('my_plan')`, cached per account (`spendless-plan:<uid>`) for offline. An
+  unreadable plan counts as Pro. The receipt limit is enforced by the database (`PT402` →
+  `reportPrices` `free_limit`); what Free sees of a plan only on the device (`PlanScreen`,
+  `ListsScreen.changeItemStore`), because plans are worked out there.
+- `ProSheet.tsx` (lazy, `app.openSheet('pro')`): benefits, monthly/yearly, checkout, or the
+  plan you have with Paddle's customer portal link. `ProCard.tsx`: what Free leaves out,
+  in place. `ProNotice.tsx`: once per beta account when sales open. Profile → Your plan.
+- Checkout: `src/lib/paddle.ts` loads Paddle.js on demand and opens the overlay with
+  `customData.user_id`. Paddle's webhook → `netlify/edge-functions/paddle.ts`
+  (`/api/paddle`, holds no secret, passes raw body + signature on) →
+  `spendless.paddle_event`, which checks the signature. The app reads the plan until it's Pro.
+- Links (`src/lib/upgrade.ts`, read before render, kept 24 h through sign-in):
+  `/?auth=signup` and `/get-pro?plan=yearly|monthly` (first run first, then the checkout;
+  turns Compare prices on, also outside live cities). ibexoft.com links to exactly these.
+- **Google Play app** (`src/lib/playBuild.ts`, `isPlayBuild()`; package
+  `com.ibexoft.spendless`, start URL `/?source=play`): consumption-only. No prices, upgrade
+  buttons, `/pricing`, or links that can lead to a checkout (ibexoft.com, jawaid.dev, Paddle,
+  `/refund`); support is an email there. Check it for every new outbound link or price.
 
 ### Receipts (Compare → Contribute → Add a receipt)
 `ReceiptScreen` (lazy, screen `receipt`; off with `features.receipts`). Steps: start
@@ -432,7 +461,7 @@ are in `public`). SpendLess data must never mix with theirs:
   don't create other clients without it.
 - New tables need grants in their migration (`GRANT ALL ON spendless.<t> TO anon,
   authenticated, service_role`) plus RLS. Exception: system tables only scripts use
-  (`store_listings`, `import_runs`, `reporter_trust`, `product_merges`, `notification_log`) have RLS on, **no policies**, and are revoked
+  (`store_listings`, `import_runs`, `reporter_trust`, `product_merges`, `notification_log`, `billing_settings`, `subscriptions`) have RLS on, **no policies**, and are revoked
   from `anon`/`authenticated` (granted to `service_role` only). `spendless` must stay listed in Dashboard →
   Project Settings → Integrations → **Data API** → *Exposed schemas* (the pipeline
   adds it automatically), or the API can't see it.
@@ -476,6 +505,10 @@ are in `public`). SpendLess data must never mix with theirs:
 | `referrals` | user_id (PK = who joined, once ever), code (→ `invite_codes`), created_at. The person who joined inserts their own row (never their own code, and only from an account under 7 days old: `spendless.my_account_is_new()` in the insert policy); the inviter can read `code` and `created_at` for their code only (column grants), so the app shows a count, never who |
 | *function* `invite_from` | `spendless.invite_from(code)` → the display name for one exact code, for the sign-up page while signed out. SECURITY DEFINER (pinned `search_path`, checks the code's format, returns only the name), because a policy letting `anon` read `invite_codes` would let anyone list every code and name; EXECUTE for `anon`/`authenticated` |
 | *function* `my_account_is_new` | `spendless.my_account_is_new()` → whether the caller's own account is under 7 days old (`auth.users.created_at`, which clients can't read). SECURITY DEFINER, no argument, answers only for `auth.uid()`; used by the `referrals` insert policy; EXECUTE for `authenticated` only |
+| `billing_settings` | one row, the owner's (clients can't read): sales_opened_at (null = not on sale), environment, client_token, price_monthly, price_yearly, portal_url. A CHECK stops sales opening half set up |
+| `subscriptions` | paddle_subscription_id (PK), user_id, status, billing_interval, current_period_end, cancel_at, occurred_at. Clients can't read it; written only by `paddle_event` |
+| *function* `my_plan` | `spendless.my_plan()` → jsonb: the caller's plan, receipts used this month (UTC), and the public checkout values once sales are open. SECURITY DEFINER, only for `auth.uid()`; EXECUTE for `authenticated`. Built on the internal `plan_of` and `receipts_this_month` (no client EXECUTE). The statement trigger `price_reports_receipt_limit` refuses Free's 4th receipt (`PT402`) |
+| *function* `paddle_event` | `spendless.paddle_event(body, signature)`: checks Paddle's HMAC against the Vault secret `spendless_paddle_webhook_secret` (`PT401` / `PT503`), ignores other products' prices and older events, then upserts `subscriptions`. SECURITY DEFINER; EXECUTE for `anon` (the signature is the check) |
 | `push_settings` | user_id (PK, default `auth.uid()`), push_alias (random uuid, unique: the id OneSignal knows the account by, never the user id), enabled (reminders on, account-wide), timezone (IANA; an unknown zone becomes UTC by trigger), created_at, updated_at. Own row only; clients insert and update `enabled` and `timezone`, nothing else (column grants), no delete |
 | `notification_log` | sender only (clients can't read): one row per reminder — user_id, kind (`still_to_buy`), open_count, status (`claimed` → `sent` \| `failed`; never sent = deleted), onesignal_id, error, created_at, sent_at. Its newest row per person is what keeps reminders to one until the list changes; rows go after 90 days |
 | `branch_suggestions` | id, user_id, store_id? (their own in-store shop; SET NULL), region_id, chain, area (plain names, `chain + area ≤ 77`), chain_key, area_key (trigger-set), status (`open` \| `promoted` \| `declined`), promoted_store_id?, decided_at, created_at. Users add (own open in-store shop in a live city, ≤10 waiting; the trigger sets user, city, keys, the shared chain spelling) and withdraw while open; no updates; the nightly job decides |
@@ -528,6 +561,8 @@ post-deploy migration drops them.
 | `src/lib/onesignal.ts`, `src/lib/push.ts`, `src/components/screens/pushParts.tsx` (+ `pushHelpers.ts`), `public/onesignal/OneSignalSDKWorker.js` | Still-to-buy reminders: the OneSignal wrapper, the account setting + this device, the Notifications sheet and the Lists card, OneSignal's worker |
 | `scripts/push/reminders.ts` (+ `claim.sql`, `record.sql`) | Hourly still-to-buy reminders (`.github/workflows/push-reminders.yml`, variable `PUSH_REMINDERS_PAUSED`) |
 | `src/lib/geo.ts`, `netlify/edge-functions/geo.ts` | First-run city suggestion: `GET /api/geo` (Netlify Edge Function, `context.geo`, `no-store`, nothing kept) → `detectPlace()` (3 s; falls back to the time zone, `Asia/Karachi` → PK; never the device's location), `matchRegion()` (same country, city name ignoring case/accents/spaces) |
+| `src/lib/plan.ts`, `paddle.ts`, `upgrade.ts`, `playBuild.ts`, `src/components/shell/ProSheet.tsx`, `ProCard.tsx`, `netlify/edge-functions/paddle.ts` | SpendLess Pro (see that section). `netlify/supabase-public.ts` is filled in by `scripts/write-edge-config.mjs` during the deploy |
+| `src/components/InfoPage.tsx` | Frame of `/pricing`, `/refund` and `/terms` (`TERMS_DATE` in `src/lib/plan.ts` is their effective date) |
 | `docs/compare-data.md` | Compare data model, price consensus, anti-spam, regions, data sources |
 | `docs/roadmap.md` | Where the app is heading (global, simple, retention), the UX review of Oct 2026, the PRs planned from it and what's left for later — start here in a new chat |
 | `docs/data-sources.md` | Each imported store: robots.txt, terms checked, method, branch, delivery source; stores not imported and why |
@@ -563,7 +598,7 @@ post-deploy migration drops them.
 - **Analytics**: always guard with `window.gtag` check before calling
 - **Outbound links**: tag with `utm_source=spendless&utm_medium=referral`; the support
   link always comes from `supportUrl()` (`src/lib/links.ts`), never a hand-built URL or
-  an email address
+  an email address (it gives support@ibexoft.com itself inside the Play app)
 
 ## Security
 Always follow security best practices — in code, migrations, CI config and docs.
@@ -578,7 +613,8 @@ say so and propose a safe alternative.
   migration; never disable RLS or add `USING (true)` policies on user data. Never trust
   a client-supplied `user_id` without a policy that enforces it.
 - **Database functions**: avoid `SECURITY DEFINER`; if one is truly needed, pin
-  `SET search_path` and keep it in `spendless` (the only ones are `invite_from` and `my_account_is_new`, see the tables). Never build SQL from string
+  `SET search_path` and keep it in `spendless` (the only ones are `invite_from`, `my_account_is_new`, and Pro's `plan_of`,
+  `receipts_this_month`, `my_plan`, `price_reports_receipt_limit` and `paddle_event`, see the tables). Never build SQL from string
   concatenation — use the Supabase client's query builder or parameters.
 - **Storage**: users may only write, list and delete inside their own `<user id>/`
   folder; keep policies that way. Validate file type and size before uploading.
@@ -593,13 +629,15 @@ say so and propose a safe alternative.
   progress (`resetReceipt`), anything shared and not yet read (`clearShared`), the
   remembered receipt lines (`deleteReceiptMemory`), the price checks kept on the
   device (queued answers and answered items, also in `CompareContext.clearLocalData`),
-  a kept invite code (`clearRef`) and, first, this browser's OneSignal login (`stopPush`;
+  a kept invite code (`clearRef`), the cached plan (`clearPlan`), a kept upgrade link
+  (`clearUpgrade`) and, first, this browser's OneSignal login (`stopPush`;
   `App.tsx` runs `clearPushAliasIfStale` whenever no one is signed in, for sign-outs that
   skip `signOut`).
 - **Privacy**: no PII or user content in analytics events, logs or error messages.
 - **Dependencies**: add packages sparingly from reputable sources; keep the lockfile
   committed; check `npm audit` when adding or upgrading; no scripts from untrusted CDNs.
-  The one exception: OneSignal's Web SDK and its service worker load from
+  Two exceptions. Paddle.js loads from `cdn.paddle.com` (Paddle requires it), only when
+  someone opens the checkout and never in the Play app. OneSignal's Web SDK and its service worker load from
   `cdn.onesignal.com` (still-to-buy reminders; the owner's choice). They load only after
   sign-in and only on devices that turn reminders on or already allow them.
 - **CI/CD**: least-privilege `permissions:` in workflows; pin actions to a version
@@ -613,7 +651,7 @@ say so and propose a safe alternative.
   build → Netlify → smoke test (version in the entry bundle; manifest `share_target`,
   `sw.js` importing the share handler, its and the PDF reader's headers, the
   `/share-receipt` fallback; OneSignal's worker served as JavaScript; `/api/geo` answering
-  JSON, a warning only) → post-deploy
+  JSON and `/api/paddle` refusing unsigned events, warnings only) → post-deploy
   migrations → tag + GitHub Release. `netlify deploy` also ships the Edge Functions in
   `netlify/edge-functions/` (no `netlify.toml`; each declares its own `config.path`).
 - `.github/workflows/catalog-jobs.yml`: manual data jobs on the shared catalogue, picked
