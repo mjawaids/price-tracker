@@ -1,0 +1,16 @@
+# Paddle sandbox copy: https://spendless-sandbox.netlify.app
+#
+# This branch is never merged. It is the app with its data in the spendless_test
+# schema, built by a separate Netlify project linked to this branch. Paddle's sandbox
+# values are in spendless_test.billing_settings. To test newer code, merge that code
+# into this branch and push.
+[build]
+  publish = "dist"
+  command = "npm run build && node scripts/write-edge-config.mjs"
+
+[build.environment]
+  NODE_VERSION = "22"
+  VITE_APP_VERSION = "sandbox"
+  VITE_SUPABASE_URL = "https://xutrdyjoqthxqwejarpz.supabase.co"
+  # The public (anon) key, the same one every visitor's browser gets.
+  VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh1dHJkeWpvcXRoeHF3ZWphcnB6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTIwMDA0MDIsImV4cCI6MjA2NzU3NjQwMn0.66rBgd_VN_yuXbOFechYdewc8_k2nD3qZPH4NazsLNE"
