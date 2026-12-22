@@ -89,6 +89,9 @@ export function receiptDate(r: ReceiptState): { date: string; fromReceipt: boole
   return { date: todayISO(), fromReceipt: false, ambiguous: false, alternative: null };
 }
 
+/** The same price, give or take rounding: within 1 for prices of 100 or more ("Rs 550"), 1% below that ("$3.48"). */
+export const samePrice = (a: number, b: number) => Math.abs(a - b) <= Math.max(b >= 100 ? 1 : 0, b * 0.01);
+
 export const tooOld = (date: string) => ageInDays(date) > MAX_AGE_DAYS;
 
 /**
@@ -228,7 +231,7 @@ export function useReview(r: ReceiptState) {
       const unitPrice = e.unitPrice ?? row.item.unitPrice;
       const own = productId ? ownThatDay.get(productId) ?? null : null;
       // Only lines we'd save on their own move to "Already added"; a choice stays put.
-      const already = own && !chosen && (row.status === 'ready' || row.status === 'medicine') && own.price != null && Math.abs(own.price - unitPrice) <= Math.max(1, unitPrice * 0.01) ? own : null;
+      const already = own && !chosen && (row.status === 'ready' || row.status === 'medicine') && own.price != null && samePrice(own.price, unitPrice) ? own : null;
       const group: Group = already ? 'already' : row.status;
       const saveable = !!productId || row.status === 'medicine';
       out.push({

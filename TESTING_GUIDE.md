@@ -319,6 +319,9 @@ medicine products and all the prices, in one transaction) and re-reads those pri
       The first PDF while offline says "The reader didn't start"; *Try again* works once
       back online.
 - [ ] **Paste text**: an order email's text reads the same way.
+- [ ] **Outside Pakistan** (Profile → city *Another city*, currency USD / GBP / EUR, *Compare
+      prices* on): a US, UK or euro receipt finds its items and says "Adds up"; "2 @ 1.50" is
+      two at 1.50; a weighed item is priced per lb or kg; coupons and tax are under *Not products*.
 - [ ] Review: store, date and "Adds up" chips. Online orders pick the online store;
       in-store receipts never go to the online store (the store picker opens instead).
       *Where was this?* → Online / In a shop, search, *Add a shop that isn't listed*

@@ -87,6 +87,7 @@ export function ReaderConsentSheet({
 
 // ── Paste text ───────────────────────────────────────────────────────────────
 export function PasteSheet({ open, onClose, onRead }: { open: boolean; onClose: () => void; onRead: (text: string) => void }) {
+  const { currency } = useCompare();
   const [text, setText] = useState('');
   // Cleared on close (not on open, so nothing typed straight away is lost).
   useEffect(() => {
@@ -113,7 +114,7 @@ export function PasteSheet({ open, onClose, onRead }: { open: boolean; onClose: 
         maxLength={MAX_CHARS}
         onChange={(e) => setText(e.target.value)}
         rows={10}
-        placeholder={'2 x Dairy milk 1L   Rs 560\nBread large        Rs 220'}
+        placeholder={currency === 'PKR' ? '2 x Dairy milk 1L   Rs 560\nBread large        Rs 220' : '2 x Dairy milk 1L   5.60\nBread large         2.20'}
         className="w-full box-border border-none outline-none bg-surface shadow-[inset_0_0_0_1.5px_var(--line)] rounded-[13px] font-mono text-base leading-relaxed resize-y"
         style={{ padding: '12px 14px', minHeight: 200 }}
       />
