@@ -46,6 +46,9 @@ interface State {
 }
 
 const cacheKey = (uid: string) => `spendless-plan:${uid}`;
+const paidKey = (uid: string) => `spendless-paid:${uid}`;
+/** How long a finished payment keeps the checkout closed while Paddle's event is on its way. */
+const PAID_MS = 24 * 60 * 60 * 1000;
 /** Coming back to the app reads the plan again after this long. */
 const STALE_MS = 5 * 60 * 1000;
 
@@ -93,6 +96,7 @@ export async function refreshPlan(): Promise<PlanInfo | null> {
     if (uid !== account) return null;
     try {
       localStorage.setItem(cacheKey(uid), JSON.stringify(data));
+      if (data.source === 'subscription') localStorage.removeItem(paidKey(uid));
     } catch {
       /* storage unavailable */
     }
@@ -133,8 +137,28 @@ export function startPlan(uid: string): () => void {
 export function clearPlan(uid: string): void {
   try {
     localStorage.removeItem(cacheKey(uid));
+    localStorage.removeItem(paidKey(uid));
   } catch {
     /* storage unavailable */
+  }
+}
+
+/** The checkout finished: until the plan says Pro, don't offer to pay again (paymentPending). */
+export function markPaid(uid: string): void {
+  try {
+    localStorage.setItem(paidKey(uid), String(Date.now()));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** Paid on this device in the last day, and the plan doesn't say Pro yet. */
+export function paymentPending(uid: string): boolean {
+  try {
+    const at = Number(localStorage.getItem(paidKey(uid)));
+    return at > 0 && Date.now() - at < PAID_MS;
+  } catch {
+    return false;
   }
 }
 

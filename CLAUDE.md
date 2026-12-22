@@ -191,6 +191,8 @@ Context-based (no Redux). Providers in `src/contexts/`:
   `customData.user_id`. Paddle's webhook → `netlify/edge-functions/paddle.ts`
   (`/api/paddle`, holds no secret, passes raw body + signature on) →
   `spendless.paddle_event`, which checks the signature. The app reads the plan until it's Pro.
+  The plan is read again just before the checkout opens, and a finished payment
+  (`spendless-paid:<uid>`, 24 h) keeps it closed until Pro comes on, so no one pays twice.
 - Links (`src/lib/upgrade.ts`, read before render, kept 24 h through sign-in):
   `/?auth=signup` and `/get-pro?plan=yearly|monthly` (first run first, then the checkout;
   turns Compare prices on, also outside live cities). ibexoft.com links to exactly these.

@@ -100,7 +100,10 @@ $$;
 REVOKE ALL ON FUNCTION spendless.plan_of(uuid) FROM PUBLIC, anon, authenticated;
 
 -- Receipts saved this calendar month (UTC). Every price of one receipt is inserted in
--- one transaction, so they share a created_at. Undoing a receipt gives it back.
+-- one transaction, so they share a created_at. Undoing a receipt gives it back. Copies the
+-- nightly jobs make aren't new receipts: a merge's (copy_of) and those of a shop that
+-- became shared (promote-suggestions.sql, known by their fixed ids; their created_at is
+-- moved back, so they'd look like one more).
 CREATE OR REPLACE FUNCTION spendless.receipts_this_month(p_user uuid)
 RETURNS integer
 LANGUAGE sql
@@ -111,6 +114,7 @@ AS $$
   SELECT count(DISTINCT r.created_at)::integer
   FROM spendless.price_reports r
   WHERE r.user_id = p_user AND r.source = 'receipt' AND r.copy_of IS NULL
+    AND r.id <> md5('spendless-branch:' || r.store_id || ':' || r.user_id || ':' || r.product_id)::uuid
     AND r.created_at >= date_trunc('month', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC';
 $$;
 REVOKE ALL ON FUNCTION spendless.receipts_this_month(uuid) FROM PUBLIC, anon, authenticated;
