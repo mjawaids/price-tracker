@@ -19,7 +19,7 @@ from people's own entries, and from receipts. Shared prices are live in
 |---|---|---|
 | `regions` | Cities. `status`: `live` (shared prices on) or `gathering` (personal mode) | Migrations only |
 | `catalog_stores` | Stores. `owner_id NULL` = public; otherwise private to that user. Public stores belong to a region. `kind` `online` or `physical`; a public `physical` store is a shared in-store shop (`<chain> · <area>`, no delivery): a chain's **branch** from `scripts/seed/branches/` (same `chain` as the chain's online store), or a shop people shared (`branch_suggestions`; any shop, independent ones too). `delivery_rule` jsonb (+ optional `minOrder`) | Users: their own private rows. Public rows: scripts only |
-| `catalog_products` | Products with structured `brand`, `item_type`, `variant`, size (`size_value` + `size_unit` of one unit, `pack_count`); `match_key` (set by the importer: the same product at two stores → one row; `''` = not confident, or held apart because its price is unlike the others with that key; see `docs/data-sources.md`); `status` `active`, `merged` (a duplicate: `merged_into` = the product it became) or `retired` (not a real product, e.g. an imported "#N/A"); see "Duplicate products" | Same as stores |
+| `catalog_products` | Products with structured `brand`, `item_type`, `variant`, size (`size_value` + `size_unit` of one unit, `pack_count`); `match_key` (set by the importer: the same product at two stores → one row; `''` = not confident, or held apart because its price is unlike the others with that key; see `docs/data-sources.md`); `status` `active`, `merged` (a duplicate: `merged_into` = the product it became) or `retired` (hidden: not a real product, e.g. an imported "#N/A", or one we don't list: tobacco and nicotine); see "Duplicate products" | Same as stores |
 | `price_reports` | **Append-only** observations: price (one pack), `observed_at`, `source`, `status`. `user_id NULL` = system source; `copy_of` = the report a product merge copied this one from | Users add their own (user sources only); read and delete only their own; nobody updates |
 | `current_prices` | The price shown per (store, product), derived from reports; `n_reports = 0` = no price any more (tombstone); `disputed` = people say it's wrong (see below) | Only the trigger |
 | `user_stores` | "My stores" (empty = the default set: the city's public online stores + your private ones; shared in-store shops count only once picked, or once your own shop moved into one) | Owner |
@@ -333,6 +333,8 @@ Hyderabad, Peshawar, Quetta (`gathering`). A city goes live by changing its
 
 1. **The existing Panda Mart import** — promoted to public (Karachi) with its
    owner's consent by `scripts/seed/promote-store.ts` (manual GitHub Actions run).
+   Its tobacco and nicotine products are retired (migration `20261223160000`); don't
+   promote a store's products like these again.
 2. **Daily online-store import** — Diamond, Imtiaz, Chase Up, Spar and Bin Hashim
    (Karachi; Hydri is paused), read politely once a day by `scripts/import/run.ts`
    (`.github/workflows/price-import.yml`). Each source, what we checked, and the
