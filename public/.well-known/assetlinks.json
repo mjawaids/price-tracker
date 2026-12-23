@@ -15,7 +15,10 @@
       "namespace": "android_app",
       "package_name": "com.ibexoft.spendless",
       "sha256_cert_fingerprints": [
-        "5F:F8:67:A8:89:4B:C0:F2:46:68:64:60:6E:EB:B7:FE:36:B6:62:81:F0:95:51:AC:45:1E:AF:BC:5B:A6:C8:56"
+        "5F:F8:67:A8:89:4B:C0:F2:46:68:64:60:6E:EB:B7:FE:36:B6:62:81:F0:95:51:AC:45:1E:AF:BC:5B:A6:C8:56",
+        "C1:08:25:BE:AD:7C:CD:6B:4A:FC:59:AA:F8:73:AF:93:72:19:F7:28:28:AE:69:62:55:44:2F:69:2D:13:FA:65",
+        "22:68:C5:09:90:16:76:CC:0B:E5:3A:5D:2C:95:A9:E9:2E:8E:48:52:D9:0A:F3:A9:94:A1:DD:20:8F:AC:5E:86",
+        "7F:06:5E:75:28:40:27:05:CB:9C:6D:26:F4:8C:3B:BA:EE:79:88:81:25:4C:38:22:F6:7B:0F:A6:4E:8D:27:7B"
       ]
     }
   }
