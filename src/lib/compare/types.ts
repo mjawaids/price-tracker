@@ -48,7 +48,7 @@ export interface CatalogProduct {
   unitLabel: string | null;
   gtin: string | null;
   imageUrl: string | null;
-  /** merged: it became `mergedInto` (a duplicate) · retired: not a real product (e.g. an imported "#N/A"). */
+  /** merged: it became `mergedInto` (a duplicate) · retired: hidden, not a real product (e.g. an imported "#N/A") or tobacco/nicotine. */
   status: 'active' | 'merged' | 'retired';
   mergedInto: string | null;
   updatedAt: string;
