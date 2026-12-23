@@ -39,9 +39,12 @@ Chrome hides its bar only when https://spendless.ibexoft.com/.well-known/assetli
 the SHA-256 fingerprint of the certificate that signed the installed app:
 
 1. The upload key (`5F:F8:67:…:C8:56`), for the `.apk` installed by hand. Listed.
-2. Google's app signing key, for everyone who installs from Play, testers included. **Add it
-   after the first upload**: Play Console → the app → Test and release → App integrity → App
-   signing. List every SHA-256 shown there.
+2. Google's app signing keys, for everyone who installs from Play, testers included. All three
+   from Play Console → the app → App integrity → App signing (Dec 23, 2026) are listed: the
+   current classical key (`C1:08:25:…:13:FA:65`), the current post-quantum key
+   (`22:68:C5:…:AC:5E:86`) and the one under *Previous app signing keys*
+   (`7F:06:5E:…:8D:27:7B`), which Google's own Digital Asset Links snippet names. If Google ever
+   shows a new key there, add it and keep the old ones.
 
 Check the live file with
 `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://spendless.ibexoft.com&relation=delegate_permission/common.handle_all_urls`
