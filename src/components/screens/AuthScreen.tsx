@@ -208,7 +208,8 @@ function AuthForm() {
         <a href="/privacy" {...newTab} className="underline hover:text-ink-soft">
           Privacy Policy{!play && <span className="sr-only"> (opens in a new tab)</span>}
         </a>
-        .
+        . {/* On both tabs: Google makes a new account from Sign in too. */}
+        New accounts get product news and offers by email. You can unsubscribe at any time.
       </p>
       <p className="text-[13px] text-ink-faint text-center mt-2">
         Need help?{' '}

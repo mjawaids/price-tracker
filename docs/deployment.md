@@ -176,6 +176,24 @@ than 90 days are deleted). The log (public) prints counts and HTTP statuses only
 - **GitHub disables scheduled workflows after 60 days without repository activity.**
   If it stops, open *Actions → Push reminders* and click *Enable workflow*.
 
+## New accounts and Brevo
+Every new SpendLess account joins the SpendLess list in Brevo (list 12) within about 15
+minutes. The sign-in screen and `/privacy` say so. Subscriptions are managed in Brevo, and
+someone who unsubscribed there is not added again.
+
+ibexoft.com does the work, because Brevo accepts API calls only from known server
+addresses. A code snippet there calls `spendless.brevo_signups()` with a key, adds the
+accounts it gets back to Brevo, and reports them done. Status, errors and a *Check now*
+button are in WordPress under **Settings → App sign-ups to Brevo**.
+
+- **Who counts**: an account made after `brevo_sync.since` that has opened SpendLess signed
+  in (`spendless.app_users`, written by `src/lib/appUser.ts`), because the sign-in accounts
+  are shared with other apps.
+- **Key**: the database holds only its SHA-256 (`brevo_sync.key_sha256`). If the site ever
+  makes a new key, copy the fingerprint from that settings page into that column.
+- **Pause**: switch the snippet off in WordPress. Accounts made meanwhile are added when
+  it's switched on again.
+
 ## SpendLess Pro (Paddle)
 Until sales are opened, everyone has everything and nothing is for sale.
 
@@ -234,12 +252,14 @@ support@ibexoft.com in time:
 3. Supabase → Storage: delete the folder named after their user id in `spendless-avatars` and
    `spendless-product-images`. The database doesn't do this by itself.
 4. OneSignal → Audience: delete the user whose external id is their `push_alias`
-   (`spendless.push_settings`). Read it before step 5.
-5. Supabase → Authentication → Users: delete the user. Every SpendLess row goes with it, and
+   (`spendless.push_settings`). Read it before step 6.
+5. Brevo → Contacts: delete the contact. If they keep another Ibexoft product, only take it
+   off the SpendLess lists.
+6. Supabase → Authentication → Users: delete the user. Every SpendLess row goes with it, and
    shared prices are worked out again without theirs. **The sign-in is shared with the other
    apps in this project**: if they asked to keep another app, delete their rows in the
    `spendless` schema instead.
-6. Confirm by email.
+7. Confirm by email.
 
 ## Price import (daily)
 

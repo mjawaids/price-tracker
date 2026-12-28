@@ -593,6 +593,9 @@ Use generic test accounts, on a list with a plan applied (Where to buy → Use t
       `auth` (sign-in screen), `site_footer` (Pricing/Privacy/Refund/Terms footer),
       `app_profile` (Profile → Help), or `pricing_page` / `privacy_page` / `refund_page` / `terms_page` / `delete_page` /
       `bot_page` (the "Contact us" links in those pages' text). Only `/terms` and `/delete-account` show an email address.
+- [ ] Sign-in screen, both tabs: "New accounts get product news and offers by email. You can
+      unsubscribe at any time." A new account appears in Brevo's SpendLess list within about
+      15 minutes of opening the app.
 - [ ] Sign-in screen: "By continuing you agree to Terms & Privacy Policy" links to the
       app's own `/terms` and `/privacy` pages (new tab).
 

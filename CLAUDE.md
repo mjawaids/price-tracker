@@ -477,7 +477,7 @@ are in `public`). SpendLess data must never mix with theirs:
   don't create other clients without it.
 - New tables need grants in their migration (`GRANT ALL ON spendless.<t> TO anon,
   authenticated, service_role`) plus RLS. Exception: system tables only scripts use
-  (`store_listings`, `import_runs`, `reporter_trust`, `product_merges`, `notification_log`, `billing_settings`, `subscriptions`) have RLS on, **no policies**, and are revoked
+  (`store_listings`, `import_runs`, `reporter_trust`, `product_merges`, `notification_log`, `billing_settings`, `subscriptions`, `brevo_sync`, `brevo_signups`) have RLS on, **no policies**, and are revoked
   from `anon`/`authenticated` (granted to `service_role` only). `spendless` must stay listed in Dashboard →
   Project Settings → Integrations → **Data API** → *Exposed schemas* (the pipeline
   adds it automatically), or the API can't see it.
@@ -525,6 +525,9 @@ are in `public`). SpendLess data must never mix with theirs:
 | `subscriptions` | paddle_subscription_id (PK), user_id, status, billing_interval, current_period_end, cancel_at, occurred_at. Clients can't read it; written only by `paddle_event` |
 | *function* `my_plan` | `spendless.my_plan()` → jsonb: the caller's plan, receipts used this month (UTC), and the public checkout values once sales are open. SECURITY DEFINER, only for `auth.uid()`; EXECUTE for `authenticated`. Built on the internal `plan_of` and `receipts_this_month` (no client EXECUTE). The statement trigger `price_reports_receipt_limit` refuses Free's 4th receipt (`PT402`) |
 | *function* `paddle_event` | `spendless.paddle_event(body, signature)`: checks Paddle's HMAC against the Vault secret `spendless_paddle_webhook_secret` (`PT401` / `PT503`), ignores other products' prices and older events, then upserts `subscriptions`. SECURITY DEFINER; EXECUTE for `anon` (the signature is the check) |
+| `app_users` | user_id (PK), first_seen_at: who has opened SpendLess signed in (`src/lib/appUser.ts`), because sign-in accounts are shared with other apps. Own row only: read, insert (`user_id`, column grant) |
+| `brevo_sync`, `brevo_signups` | the email list sync only (clients can't read): one row with the key's SHA-256 and `since`; one row per new account that is done (`added` \| `unsubscribed` \| `refused`) |
+| *function* `brevo_signups` | `spendless.brevo_signups(key, done)`: called by ibexoft.com, which adds new accounts to the SpendLess list in Brevo (`docs/deployment.md`, "New accounts and Brevo"). Records who is done, returns up to 50 waiting accounts (id, email, name). SECURITY DEFINER; EXECUTE for `anon` (the key is the check) |
 | `push_settings` | user_id (PK, default `auth.uid()`), push_alias (random uuid, unique: the id OneSignal knows the account by, never the user id), enabled (reminders on, account-wide), timezone (IANA; an unknown zone becomes UTC by trigger), created_at, updated_at. Own row only; clients insert and update `enabled` and `timezone`, nothing else (column grants), no delete |
 | `notification_log` | sender only (clients can't read): one row per reminder — user_id, kind (`still_to_buy`), open_count, status (`claimed` → `sent` \| `failed`; never sent = deleted), onesignal_id, error, created_at, sent_at. Its newest row per person is what keeps reminders to one until the list changes; rows go after 90 days |
 | `branch_suggestions` | id, user_id, store_id? (their own in-store shop; SET NULL), region_id, chain, area (plain names, `chain + area ≤ 77`), chain_key, area_key (trigger-set), status (`open` \| `promoted` \| `declined`), promoted_store_id?, decided_at, created_at. Users add (own open in-store shop in a live city, ≤10 waiting; the trigger sets user, city, keys, the shared chain spelling) and withdraw while open; no updates; the nightly job decides |
@@ -576,6 +579,7 @@ post-deploy migration drops them.
 | `src/lib/invite.ts`, `src/components/screens/inviteSheet.tsx` | Invite a friend: `captureRef()` (in `src/main.tsx`: `/?ref=<code>` → `spendless-invite-ref` on the device for 30 days, taken out of the address bar), `inviterName()` ("Jawaid invited you" on `AuthScreen`, which then opens on *Create account*), `recordReferral()` (`AppContext`: once, for an account under 7 days old, retried online), `myInvite()` / `setInviteName()` / `joinedCount()`; `InviteSheet` (name with Edit, link with Copy, *Share invite* = `navigator.share` else copy, how many joined) from Profile → Share SpendLess and from the one dismissible card under a plan's savings (`spendless-invite-nudge:<uid>`) |
 | `src/lib/onesignal.ts`, `src/lib/push.ts`, `src/components/screens/pushParts.tsx` (+ `pushHelpers.ts`), `public/onesignal/OneSignalSDKWorker.js` | Still-to-buy reminders: the OneSignal wrapper, the account setting + this device, the Notifications sheet and the Lists card, OneSignal's worker |
 | `scripts/push/reminders.ts` (+ `claim.sql`, `record.sql`) | Hourly still-to-buy reminders (`.github/workflows/push-reminders.yml`, variable `PUSH_REMINDERS_PAUSED`) |
+| `src/lib/appUser.ts` | Records once per account that it uses SpendLess (`app_users`), for the email list |
 | `src/lib/geo.ts`, `netlify/edge-functions/geo.ts` | First-run city suggestion: `GET /api/geo` (Netlify Edge Function, `context.geo`, `no-store`, nothing kept) → `detectPlace()` (3 s; falls back to the time zone, `Asia/Karachi` → PK; never the device's location), `matchRegion()` (same country, city name ignoring case/accents/spaces) |
 | `src/lib/plan.ts`, `paddle.ts`, `upgrade.ts`, `playBuild.ts`, `src/components/shell/ProSheet.tsx`, `ProCard.tsx`, `netlify/edge-functions/paddle.ts` | SpendLess Pro (see that section). `netlify/supabase-public.ts` is filled in by `scripts/write-edge-config.mjs` during the deploy |
 | `src/components/InfoPage.tsx` | Frame of `/pricing`, `/refund`, `/terms` and `/delete-account` (`TERMS_DATE` in `src/lib/plan.ts` is their effective date) |
@@ -631,7 +635,7 @@ say so and propose a safe alternative.
   a client-supplied `user_id` without a policy that enforces it.
 - **Database functions**: avoid `SECURITY DEFINER`; if one is truly needed, pin
   `SET search_path` and keep it in `spendless` (the only ones are `invite_from`, `my_account_is_new`, and Pro's `plan_of`,
-  `receipts_this_month`, `my_plan`, `price_reports_receipt_limit` and `paddle_event`, see the tables). Never build SQL from string
+  `receipts_this_month`, `my_plan`, `price_reports_receipt_limit` and `paddle_event`, and `brevo_signups`, see the tables). Never build SQL from string
   concatenation — use the Supabase client's query builder or parameters.
 - **Storage**: users may only write, list and delete inside their own `<user id>/`
   folder; keep policies that way. Validate file type and size before uploading.

@@ -28,7 +28,7 @@ const Privacy: React.FC = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="glass-card p-8 space-y-8">
           <div className="text-sm text-white/60 mb-6">
-            <strong>Effective Date:</strong> December 22, 2026
+            <strong>Effective Date:</strong> December 29, 2026
           </div>
           
           <div className="prose prose-invert max-w-none">
@@ -98,6 +98,11 @@ const Privacy: React.FC = () => {
                   </li>
                   <li className="flex items-start">
                     <span className="w-2 h-2 bg-green-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                    To email you product news and offers. New accounts are added to our email list; every such email has an
+                    unsubscribe link, and unsubscribing doesn’t change anything in the app.
+                  </li>
+                  <li className="flex items-start">
+                    <span className="w-2 h-2 bg-green-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
                     To comply with legal obligations.
                   </li>
                 </ul>
@@ -138,6 +143,11 @@ const Privacy: React.FC = () => {
                     These companies run parts of SpendLess for us: Supabase (accounts, database and photo storage), Netlify (hosting)
                     and Google Analytics (which features are used, with an approximate location and device details, never your
                     lists, prices, name or email).
+                  </li>
+                  <li className="flex items-start">
+                    <span className="w-2 h-2 bg-purple-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                    Brevo sends our product emails. It receives your name and email address, and records whether an email was
+                    delivered, opened or clicked.
                   </li>
                   <li className="flex items-start">
                     <span className="w-2 h-2 bg-purple-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
