@@ -257,14 +257,14 @@ support@ibexoft.com in time:
 3. Supabase → Storage: delete the folder named after their user id in `spendless-avatars` and
    `spendless-product-images`. The database doesn't do this by itself.
 4. OneSignal → Audience: delete the user whose external id is their `push_alias`
-   (`spendless.push_settings`). Read it before step 6.
-5. Brevo → Contacts: delete the contact. If they keep another Ibexoft product, only take it
-   off the SpendLess lists.
-6. Supabase → Authentication → Users: delete the user. Every SpendLess row goes with it, and
+   (`spendless.push_settings`). Read it before step 5.
+5. Supabase → Authentication → Users: delete the user. Every SpendLess row goes with it, and
    shared prices are worked out again without theirs. **The sign-in is shared with the other
    apps in this project**: if they asked to keep another app, delete their rows in the
    `spendless` schema instead, except the one in `brevo_signups` (it holds no name or email, and
    without it they would join the email list again if they open SpendLess).
+6. Brevo → Contacts: delete the contact. If they keep another Ibexoft product, only take it
+   off the SpendLess lists. After step 5, so the sync can't add a waiting account back.
 7. Confirm by email.
 
 ## Price import (daily)
