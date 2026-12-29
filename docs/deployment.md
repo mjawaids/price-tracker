@@ -187,13 +187,17 @@ accounts it gets back to Brevo, and reports them done. Status, errors and a *Che
 button are in WordPress under **Settings → App sign-ups to Brevo**.
 
 - **Who counts**: an account made after `brevo_sync.since` (an hour after the
-  migration ran, so the sign-in screen's notice is live first) that has opened SpendLess signed
+  migration ran, so the sign-in screen's notice is live first; if that deploy
+  fails after the migration, set it later, to when the notice is live) that has opened SpendLess signed
   in (`spendless.app_users`, written by `src/lib/appUser.ts`), because the sign-in accounts
   are shared with other apps.
 - **Key**: the database holds only its SHA-256 (`brevo_sync.key_sha256`). If the site ever
   makes a new key, copy the fingerprint from that settings page into that column.
 - **Pause**: switch the snippet off in WordPress. Accounts made meanwhile are added when
   it's switched on again.
+- **Copies of SpendLess** on another Supabase project: run `DELETE FROM spendless.brevo_sync;`
+  after the migrations. Without that row the function answers nobody; with it, ibexoft.com's
+  key would work there.
 
 ## SpendLess Pro (Paddle)
 Until sales are opened, everyone has everything and nothing is for sale.
@@ -259,7 +263,8 @@ support@ibexoft.com in time:
 6. Supabase → Authentication → Users: delete the user. Every SpendLess row goes with it, and
    shared prices are worked out again without theirs. **The sign-in is shared with the other
    apps in this project**: if they asked to keep another app, delete their rows in the
-   `spendless` schema instead.
+   `spendless` schema instead, except the one in `brevo_signups` (it holds no name or email, and
+   without it they would join the email list again if they open SpendLess).
 7. Confirm by email.
 
 ## Price import (daily)
