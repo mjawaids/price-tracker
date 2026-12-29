@@ -2,5 +2,9 @@
 # after a deploy) can't be received: back to the app, which says so.
 /share-receipt    /?share=failed    302
 
-# SPA routing: serve the app for every path (React Router handles /privacy, /terms, …).
+# SpendLess uses the Ibexoft privacy policy, which covers every Ibexoft product. The old
+# address stays alive for links in Google Play, the Microsoft Store and emails.
+/privacy    https://ibexoft.com/privacy-policy/    301
+
+# SPA routing: serve the app for every path (React Router handles /terms, /refund, …).
 /*    /index.html    200

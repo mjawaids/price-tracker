@@ -17,7 +17,7 @@ const tagged = (url: string, campaign: string, content: string): string => {
 };
 
 /** Where the support link was clicked; becomes `utm_content`. */
-export type SupportPlacement = 'auth' | 'site_footer' | 'app_profile' | 'pricing_page' | 'privacy_page' | 'refund_page' | 'terms_page' | 'delete_page' | 'bot_page';
+export type SupportPlacement = 'auth' | 'site_footer' | 'app_profile' | 'pricing_page' | 'refund_page' | 'terms_page' | 'delete_page' | 'bot_page';
 
 /**
  * The support page; inside the Google Play app an email instead, because ibexoft.com leads
@@ -25,6 +25,18 @@ export type SupportPlacement = 'auth' | 'site_footer' | 'app_profile' | 'pricing
  */
 export const supportUrl = (placement: SupportPlacement): string =>
   isPlayBuild() ? `mailto:${SUPPORT_EMAIL}?subject=SpendLess` : tagged(`${IBEXOFT}/contact`, 'support', placement);
+
+/** Where the privacy policy link was clicked; becomes `utm_content`. */
+export type PrivacyPlacement = 'auth' | 'page_nav' | 'bot_page';
+
+/**
+ * The Ibexoft privacy policy, which covers SpendLess: the app has no policy of its own, and
+ * the old /privacy address redirects there (public/_redirects). Open it in a new tab. Inside
+ * the Google Play app, view=app asks for the text alone, without the site menu that leads to
+ * pages that sell Pro (src/lib/playBuild.ts).
+ */
+export const privacyUrl = (placement: PrivacyPlacement): string =>
+  tagged(`${IBEXOFT}/privacy-policy/`, 'legal', placement) + (isPlayBuild() ? '&view=app' : '');
 
 /** Asks for the account to be deleted (/delete-account): sent from the sign-in address, so we know whose it is. */
 export const DELETE_ACCOUNT_EMAIL = {

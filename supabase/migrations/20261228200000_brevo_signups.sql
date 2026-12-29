@@ -10,7 +10,8 @@
 --   known server addresses, and that site's is one). It returns the accounts still waiting;
 --   the next call reports what became of them, so an outage on either side loses nobody.
 --
--- Only accounts made after this migration are ever handed out.
+-- Only accounts made from an hour after this migration are ever handed out: by then the
+-- sign-in screen that tells people about the emails is live.
 
 -- ── Who uses SpendLess ───────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS spendless.app_users (
@@ -40,8 +41,8 @@ ALTER TABLE spendless.brevo_signups ENABLE ROW LEVEL SECURITY; -- no policies
 REVOKE ALL ON spendless.brevo_sync, spendless.brevo_signups FROM anon, authenticated;
 GRANT ALL ON spendless.brevo_sync, spendless.brevo_signups TO service_role;
 
-INSERT INTO spendless.brevo_sync (key_sha256)
-VALUES ('7e68c3a2dfca6e390aca850e700d1cebb7992c06b3b9ac290d4a24671b1699e7')
+INSERT INTO spendless.brevo_sync (key_sha256, since)
+VALUES ('7e68c3a2dfca6e390aca850e700d1cebb7992c06b3b9ac290d4a24671b1699e7', now() + interval '1 hour')
 ON CONFLICT (id) DO NOTHING;
 
 -- ── What ibexoft.com calls ───────────────────────────────────────────────────

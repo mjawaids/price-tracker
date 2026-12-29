@@ -402,11 +402,9 @@ src/
 │   │   └── ProfileScreen.tsx   # Profile, shopping features, help
 │   ├── onboarding/         # First run (welcome + city), Where to buy walkthrough, "What's new" sheet
 │   ├── ui/                 # Reusable UI primitives (Icon, Sheet, Toast, CoachMark, Toggle, …)
-│   ├── PageHeader.tsx      # Header for marketing/legal pages
-│   └── PageFooter.tsx      # Footer with developer credits
+│   └── InfoPage.tsx        # Frame of the public pages (pricing, refunds, terms, delete account)
 ├── pages/                  # Standalone routed pages
 │   ├── Pricing.tsx
-│   ├── Privacy.tsx
 │   ├── Refund.tsx
 │   ├── Terms.tsx
 │   ├── DeleteAccount.tsx   # /delete-account: how to have an account deleted (Google Play requires it)

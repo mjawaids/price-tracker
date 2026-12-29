@@ -15,7 +15,7 @@ build system any more.
 | 4 | **Expose the `spendless` schema** in the Data API | Only adds it if missing; never removes other apps' schemas |
 | 5 | Build with the production `VITE_*` values and the version | Same build that's tested below |
 | 6 | **Netlify deploy** (`netlify deploy --prod --no-build --dir dist`) | Publishes `dist/` to spendless.ibexoft.com |
-| 7 | **Smoke test** on Netlify (`<site>.netlify.app`): `/` and `/privacy` return 200, the entry bundle contains the new version, the share target, PDF reader, OneSignal worker and the Android app's `assetlinks.json` are served right; then the public domain, as a notice only | Proves the deploy is live and SPA routing works. The public domain is behind Cloudflare, which answers GitHub's runners with 403 |
+| 7 | **Smoke test** on Netlify (`<site>.netlify.app`): `/` and `/terms` return 200, `/privacy` redirects to the Ibexoft privacy policy, the entry bundle contains the new version, the share target, PDF reader, OneSignal worker and the Android app's `assetlinks.json` are served right; then the public domain, as a notice only | Proves the deploy is live and SPA routing works. The public domain is behind Cloudflare, which answers GitHub's runners with 403 |
 | 8 | **Post-deploy migrations** — `scripts/db-migrate.sh supabase/post-deploy` | Cleanup the old app still needed (e.g. dropping old views) |
 | 9 | Tag `vYYYY.M.N` + GitHub Release with auto-generated notes | Release history |
 
@@ -178,7 +178,7 @@ than 90 days are deleted). The log (public) prints counts and HTTP statuses only
 
 ## New accounts and Brevo
 Every new SpendLess account joins the SpendLess list in Brevo (list 12) within about 15
-minutes. The sign-in screen and `/privacy` say so. Subscriptions are managed in Brevo, and
+minutes. The sign-in screen and the Ibexoft privacy policy say so. Subscriptions are managed in Brevo, and
 someone who unsubscribed there is not added again.
 
 ibexoft.com does the work, because Brevo accepts API calls only from known server
@@ -186,7 +186,8 @@ addresses. A code snippet there calls `spendless.brevo_signups()` with a key, ad
 accounts it gets back to Brevo, and reports them done. Status, errors and a *Check now*
 button are in WordPress under **Settings → App sign-ups to Brevo**.
 
-- **Who counts**: an account made after `brevo_sync.since` that has opened SpendLess signed
+- **Who counts**: an account made after `brevo_sync.since` (an hour after the
+  migration ran, so the sign-in screen's notice is live first) that has opened SpendLess signed
   in (`spendless.app_users`, written by `src/lib/appUser.ts`), because the sign-in accounts
   are shared with other apps.
 - **Key**: the database holds only its SHA-256 (`brevo_sync.key_sha256`). If the site ever
