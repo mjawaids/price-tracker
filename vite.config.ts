@@ -122,10 +122,12 @@ export default defineConfig(({ mode }) => {
           globIgnores: ['ocr/**', 'pdf/**', 'share-target-sw.js', 'onesignal/**', '*monochrome*'],
           // "Share to SpendLess" (Android share menu → POST /share-receipt).
           importScripts: ['share-target-sw.js'],
-          // SPA: serve index.html for client-side routes (/privacy, /refund, etc.).
+          // SPA: serve index.html for client-side routes (/terms, /refund, etc.).
           navigateFallback: '/index.html',
           // OneSignal registers its worker under /onesignal/; never answer that with the app.
-          navigateFallbackDenylist: [/^\/onesignal\//],
+          // /privacy redirects to ibexoft.com (public/_redirects), so it must reach the network
+          // (tested against the path with its query).
+          navigateFallbackDenylist: [/^\/onesignal\//, /^\/privacy\/?(\?|$)/],
           // The new worker waits for the user (see registerType above), then
           // claims open pages so they reload onto the new build.
           clientsClaim: true,

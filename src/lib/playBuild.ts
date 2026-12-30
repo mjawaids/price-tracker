@@ -2,7 +2,8 @@
 // same site full screen in Chrome. Google Play lets an app be "consumption-only": people
 // can use a plan they bought elsewhere, but the app may not sell digital goods or link to
 // anything that leads to another checkout. So inside it there are no prices, no upgrade
-// buttons and no links to pages that lead to one (ibexoft.com included). A plan bought on
+// buttons and no links to pages that lead to one (ibexoft.com included, except its privacy
+// policy as text only: privacyUrl in links.ts). A plan bought on
 // the website still works there: it belongs to the account, not the device.
 //
 // How the app is recognised:

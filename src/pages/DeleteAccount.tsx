@@ -38,6 +38,7 @@ export default function DeleteAccount() {
           <li>Your lists and everything on them</li>
           <li>The stores, products and prices you added, including the prices you shared</li>
           <li>Your usual products, plans, invite link and reminder settings</li>
+          <li>Your entry on the SpendLess email list</li>
         </ul>
       </InfoSection>
       <InfoSection title="What is kept">

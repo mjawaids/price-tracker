@@ -9,6 +9,7 @@ import { deleteReceiptMemory } from '../lib/receipt/memory';
 import { resetReceipt } from '../lib/receipt/session';
 import { clearRef, recordReferral } from '../lib/invite';
 import { startPush, stopPush } from '../lib/push';
+import { recordAppUser } from '../lib/appUser';
 import { clearPlan, startPlan } from '../lib/plan';
 import { clearUpgrade } from '../lib/upgrade';
 import { trackUserAction } from '../utils/analytics';
@@ -113,6 +114,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     if (!accountId) return;
     void startPush();
+  }, [accountId]);
+
+  // This account uses SpendLess (src/lib/appUser.ts), now or when back online.
+  useEffect(() => {
+    if (!accountId) return;
+    const record = () => void recordAppUser(accountId);
+    record();
+    window.addEventListener('online', record);
+    return () => window.removeEventListener('online', record);
   }, [accountId]);
 
   // Free or Pro (src/lib/plan.ts).

@@ -39,6 +39,8 @@ because the Supabase project can be shared with other apps.
    SUPABASE_DB_URL="postgresql://…" scripts/db-migrate.sh --from-scratch supabase/migrations
    SUPABASE_DB_URL="postgresql://…" scripts/db-migrate.sh supabase/post-deploy
    ```
+   Then run `DELETE FROM spendless.brevo_sync;` in the SQL editor: that row lets ibexoft.com read
+   new accounts for the SpendLess email list, which your own copy doesn't want.
    (Production is migrated automatically on every push to `main` — see
    [docs/deployment.md](docs/deployment.md).)
 2. In the Supabase dashboard go to **Project Settings → Integrations → Data API** and

@@ -15,7 +15,7 @@ build system any more.
 | 4 | **Expose the `spendless` schema** in the Data API | Only adds it if missing; never removes other apps' schemas |
 | 5 | Build with the production `VITE_*` values and the version | Same build that's tested below |
 | 6 | **Netlify deploy** (`netlify deploy --prod --no-build --dir dist`) | Publishes `dist/` to spendless.ibexoft.com |
-| 7 | **Smoke test** on Netlify (`<site>.netlify.app`): `/` and `/privacy` return 200, the entry bundle contains the new version, the share target, PDF reader, OneSignal worker and the Android app's `assetlinks.json` are served right; then the public domain, as a notice only | Proves the deploy is live and SPA routing works. The public domain is behind Cloudflare, which answers GitHub's runners with 403 |
+| 7 | **Smoke test** on Netlify (`<site>.netlify.app`): `/` and `/terms` return 200, `/privacy` redirects to the Ibexoft privacy policy, the entry bundle contains the new version, the share target, PDF reader, OneSignal worker and the Android app's `assetlinks.json` are served right; then the public domain, as a notice only | Proves the deploy is live and SPA routing works. The public domain is behind Cloudflare, which answers GitHub's runners with 403 |
 | 8 | **Post-deploy migrations** — `scripts/db-migrate.sh supabase/post-deploy` | Cleanup the old app still needed (e.g. dropping old views) |
 | 9 | Tag `vYYYY.M.N` + GitHub Release with auto-generated notes | Release history |
 
@@ -176,6 +176,29 @@ than 90 days are deleted). The log (public) prints counts and HTTP statuses only
 - **GitHub disables scheduled workflows after 60 days without repository activity.**
   If it stops, open *Actions → Push reminders* and click *Enable workflow*.
 
+## New accounts and Brevo
+Every new SpendLess account joins the SpendLess list in Brevo (list 12) within about 15
+minutes. The sign-in screen and the Ibexoft privacy policy say so. Subscriptions are managed in Brevo, and
+someone who unsubscribed there is not added again.
+
+ibexoft.com does the work, because Brevo accepts API calls only from known server
+addresses. A code snippet there calls `spendless.brevo_signups()` with a key, adds the
+accounts it gets back to Brevo, and reports them done. Status, errors and a *Check now*
+button are in WordPress under **Settings → App sign-ups to Brevo**.
+
+- **Who counts**: an account made after `brevo_sync.since` (an hour after the
+  migration ran, so the sign-in screen's notice is live first; if that deploy
+  fails after the migration, set it later, to when the notice is live) that has opened SpendLess signed
+  in (`spendless.app_users`, written by `src/lib/appUser.ts`), because the sign-in accounts
+  are shared with other apps.
+- **Key**: the database holds only its SHA-256 (`brevo_sync.key_sha256`). If the site ever
+  makes a new key, copy the fingerprint from that settings page into that column.
+- **Pause**: switch the snippet off in WordPress. Accounts made meanwhile are added when
+  it's switched on again.
+- **Copies of SpendLess** on another Supabase project: run `DELETE FROM spendless.brevo_sync;`
+  after the migrations. Without that row the function answers nobody; with it, ibexoft.com's
+  key would work there.
+
 ## SpendLess Pro (Paddle)
 Until sales are opened, everyone has everything and nothing is for sale.
 
@@ -238,8 +261,11 @@ support@ibexoft.com in time:
 5. Supabase → Authentication → Users: delete the user. Every SpendLess row goes with it, and
    shared prices are worked out again without theirs. **The sign-in is shared with the other
    apps in this project**: if they asked to keep another app, delete their rows in the
-   `spendless` schema instead.
-6. Confirm by email.
+   `spendless` schema instead, except the one in `brevo_signups` (it holds no name or email, and
+   without it they would join the email list again if they open SpendLess).
+6. Brevo → Contacts: delete the contact. If they keep another Ibexoft product, only take it
+   off the SpendLess lists. After step 5, so the sync can't add a waiting account back.
+7. Confirm by email.
 
 ## Price import (daily)
 

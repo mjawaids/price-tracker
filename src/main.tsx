@@ -6,7 +6,7 @@ import UpdatePrompt from './components/shell/UpdatePrompt';
 // Listens for the browser's install offer before anything renders.
 import './lib/install';
 import './index.css';
-import { Privacy, Refund, Terms, Pricing, DeleteAccount, Bot } from './pages/lazy';
+import { Refund, Terms, Pricing, DeleteAccount, Bot } from './pages/lazy';
 import { APP_VERSION } from './lib/version';
 import { captureRef } from './lib/invite';
 import { initPlayBuild, isPlayBuild } from './lib/playBuild';
@@ -46,7 +46,6 @@ createRoot(document.getElementById('root')!).render(
       <Suspense fallback={<div className="min-h-screen bg-paper" />}>
         <Routes>
           <Route path="/" element={<App />} />
-          <Route path="/privacy" element={<Privacy />} />
           <Route path="/refund" element={<Refund />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/pricing" element={isPlayBuild() ? <Navigate to="/" replace /> : <Pricing />} />

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { Icon, GoogleIcon, Btn, IconName } from '../ui';
-import { supportUrl } from '../../lib/links';
+import { privacyUrl, supportUrl } from '../../lib/links';
 import { InstallButton } from '../shell/Install';
 import { isPlayBuild } from '../../lib/playBuild';
 import { inviterName, pendingRef } from '../../lib/invite';
@@ -205,10 +205,11 @@ function AuthForm() {
           Terms{!play && <span className="sr-only"> (opens in a new tab)</span>}
         </a>{' '}
         &amp;{' '}
-        <a href="/privacy" {...newTab} className="underline hover:text-ink-soft">
-          Privacy Policy{!play && <span className="sr-only"> (opens in a new tab)</span>}
+        <a href={privacyUrl('auth')} target="_blank" rel="noopener" className="underline hover:text-ink-soft">
+          Privacy Policy<span className="sr-only"> (opens in a new tab)</span>
         </a>
-        .
+        . {/* On both tabs: Google makes a new account from Sign in too. */}
+        New accounts get product news and offers by email. You can unsubscribe at any time.
       </p>
       <p className="text-[13px] text-ink-faint text-center mt-2">
         Need help?{' '}

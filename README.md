@@ -234,7 +234,9 @@ Setup:
    SUPABASE_DB_URL="postgresql://…" scripts/db-migrate.sh --from-scratch supabase/migrations
    SUPABASE_DB_URL="postgresql://…" scripts/db-migrate.sh supabase/post-deploy
    ```
-   They create the `spendless` schema, grants and RLS policies for every table.
+   Then run `DELETE FROM spendless.brevo_sync;` in the SQL editor: that row lets ibexoft.com read
+   new accounts for the SpendLess email list, which your own copy doesn't want.
+   The migrations create the `spendless` schema, grants and RLS policies for every table.
    (Don't use `supabase db push`: the project is shared with other apps — see
    [docs/deployment.md](docs/deployment.md).)
 2. In the Supabase dashboard, open **Project Settings → Integrations → Data API**
@@ -402,11 +404,9 @@ src/
 │   │   └── ProfileScreen.tsx   # Profile, shopping features, help
 │   ├── onboarding/         # First run (welcome + city), Where to buy walkthrough, "What's new" sheet
 │   ├── ui/                 # Reusable UI primitives (Icon, Sheet, Toast, CoachMark, Toggle, …)
-│   ├── PageHeader.tsx      # Header for marketing/legal pages
-│   └── PageFooter.tsx      # Footer with developer credits
+│   └── InfoPage.tsx        # Frame of the public pages (pricing, refunds, terms, delete account)
 ├── pages/                  # Standalone routed pages
 │   ├── Pricing.tsx
-│   ├── Privacy.tsx
 │   ├── Refund.tsx
 │   ├── Terms.tsx
 │   ├── DeleteAccount.tsx   # /delete-account: how to have an account deleted (Google Play requires it)

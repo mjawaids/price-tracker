@@ -593,8 +593,12 @@ Use generic test accounts, on a list with a plan applied (Where to buy → Use t
       `auth` (sign-in screen), `site_footer` (Pricing/Privacy/Refund/Terms footer),
       `app_profile` (Profile → Help), or `pricing_page` / `privacy_page` / `refund_page` / `terms_page` / `delete_page` /
       `bot_page` (the "Contact us" links in those pages' text). Only `/terms` and `/delete-account` show an email address.
+- [ ] Sign-in screen, both tabs: "New accounts get product news and offers by email. You can
+      unsubscribe at any time." A new account appears in Brevo's SpendLess list within about
+      15 minutes of opening the app.
 - [ ] Sign-in screen: "By continuing you agree to Terms & Privacy Policy" links to the
-      app's own `/terms` and `/privacy` pages (new tab).
+      app's own `/terms` page and to the Ibexoft privacy policy on ibexoft.com (new tab; in the
+      Google Play app the policy opens with `view=app`, without the site menu).
 
 ## Data separation (Supabase)
 
@@ -608,7 +612,8 @@ Use generic test accounts, on a list with a plan applied (Where to buy → Use t
 
 - [ ] The GitHub Actions run is green and a `vYYYY.M.N` release was created.
 - [ ] Profile shows the same version (`SpendLess · v2026.10.N (commit)`).
-- [ ] https://spendless.ibexoft.com/privacy and `/bot` load directly (SPA redirect works).
+- [ ] https://spendless.ibexoft.com/terms and `/bot` load directly (SPA redirect works), and
+      `/privacy` goes to https://ibexoft.com/privacy-policy/, also where the app was opened before.
 - [ ] Sign in, add a list item on one device, see it on another.
 - [ ] Compare data (your stores, products and prices) is still there; an old cart is now
       the "From Compare cart" list.

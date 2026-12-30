@@ -1,6 +1,6 @@
 // The frame of the public pages (pricing, refunds, terms): header, title, sections, links.
 import { ReactNode, useEffect } from 'react';
-import { supportUrl, SupportPlacement } from '../lib/links';
+import { privacyUrl, supportUrl, SupportPlacement } from '../lib/links';
 import { isPlayBuild } from '../lib/playBuild';
 import { Icon } from './ui';
 
@@ -78,7 +78,7 @@ export function InfoPage({
               Refund Policy
             </a>
           )}
-          <a href="/privacy" className={nav}>
+          <a href={privacyUrl('page_nav')} target="_blank" rel="noopener" className={nav}>
             Privacy
           </a>
           <a href="/delete-account" className={nav}>

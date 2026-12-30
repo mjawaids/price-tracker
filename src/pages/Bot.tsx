@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Icon } from '../components/ui';
-import { supportUrl } from '../lib/links';
+import { privacyUrl, supportUrl } from '../lib/links';
 
 // What SpendLessBot is (its user agent links here). Keep in step with
 // scripts/import/http.ts and docs/data-sources.md.
@@ -109,7 +109,7 @@ const Bot: React.FC = () => {
         </div>
 
         <nav aria-label="More pages" className="mt-10 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-faint">
-          <a href="/privacy" className={`hover:text-ink ${focus}`}>Privacy</a>
+          <a href={privacyUrl('bot_page')} target="_blank" rel="noopener" className={`hover:text-ink ${focus}`}>Privacy</a>
           <a href="/terms" className={`hover:text-ink ${focus}`}>Terms</a>
           <a href="/" className={`hover:text-ink ${focus}`}>SpendLess</a>
         </nav>
