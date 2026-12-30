@@ -27,3 +27,7 @@ dev-dist
 
 # Vite writes this temp file while loading the config; never commit it
 vite.config.*.timestamp-*
+
+# Browser extension builds and check screenshots
+dist-extension
+extension-shots

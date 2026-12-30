@@ -1,0 +1,113 @@
+/* The popup's look: SpendLess's colour tokens (src/index.css) and fonts,
+   bundled so nothing is loaded from the web. */
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+}
+
+:root {
+  --paper: oklch(0.986 0.006 84);
+  --surface: oklch(0.998 0.004 84);
+  --ink: oklch(0.23 0.012 62);
+  --ink-soft: oklch(0.45 0.012 62);
+  --ink-faint: oklch(0.54 0.011 68);
+  --line: oklch(0.9 0.007 76);
+  --accent: oklch(0.57 0.22 350);
+  --on-accent: oklch(0.99 0 0);
+  --accent-ink: oklch(0.49 0.19 350);
+  --accent-wash: oklch(0.955 0.04 350);
+  --danger: oklch(0.5 0.17 25);
+  --ok-ink: oklch(0.42 0.1 150);
+  --shadow-card: 0 1px 2px rgba(41, 33, 24, 0.045), 0 6px 18px rgba(41, 33, 24, 0.05);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  width: 360px;
+  min-height: 200px;
+  max-height: 580px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 14px/1.45 'Hanken Grotesk', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+:is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+a { color: var(--accent-ink); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.sl-head { display: flex; align-items: center; justify-content: space-between; }
+.sl-logo { display: flex; align-items: center; gap: 8px; font: 800 18px/1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.02em; }
+.sl-logo img { border-radius: 8px; }
+.sl-link { font-weight: 700; font-size: 13px; color: var(--accent-ink); text-decoration: none; padding: 6px 4px; }
+.sl-link:hover { text-decoration: underline; }
+
+.sl-picker { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.sl-picker select { flex: 1; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); padding: 0 8px; font-weight: 600; color: var(--ink); }
+
+.sl-add { display: flex; gap: 8px; align-items: flex-end; }
+.sl-add textarea {
+  flex: 1; min-height: 42px; max-height: 120px; resize: none;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--surface);
+  padding: 10px 12px; font-size: 15px; line-height: 1.35; box-shadow: var(--shadow-card);
+}
+.sl-add textarea::placeholder { color: var(--ink-faint); }
+.sl-btn {
+  height: 42px; padding: 0 16px; border-radius: 14px; flex: none;
+  background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 14px;
+}
+.sl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.sl-btn.block { width: 100%; }
+.sl-hint { font-size: 12px; color: var(--ink-soft); margin-top: -4px; }
+
+.sl-note { min-height: 18px; font-size: 13px; font-weight: 600; color: var(--ok-ink); }
+.sl-note.error { color: var(--danger); }
+.sl-note:empty { min-height: 0; }
+
+h2 { font: 800 15px/1.2 'Bricolage Grotesque', system-ui, sans-serif; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.count { font: 700 12px/1 'Hanken Grotesk', system-ui, sans-serif; background: var(--accent-wash); color: var(--accent-ink); border-radius: 999px; padding: 3px 7px; }
+.sl-aisle h3 { font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); margin: 8px 0 2px; }
+ul { list-style: none; }
+.sl-item label { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 6px; border-radius: 10px; cursor: pointer; }
+.sl-item label:hover { background: var(--surface); }
+.sl-item input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.sl-item .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sl-item .qty { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+.sl-item.done .name { text-decoration: line-through; color: var(--ink-soft); }
+.sl-empty { font-size: 13px; color: var(--ink-soft); padding: 4px 0; }
+.sl-cart { display: flex; align-items: center; gap: 6px; font: 800 14px/1.2 'Bricolage Grotesque', system-ui, sans-serif; padding: 6px 0; width: 100%; text-align: left; }
+
+.sl-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 2px; }
+.sl-sync { font-size: 12px; color: var(--ink-soft); }
+
+.sl-signin { gap: 12px; }
+.sl-intro h1 { font: 800 20px/1.15 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.02em; margin-bottom: 4px; }
+.sl-intro p { color: var(--ink-soft); font-size: 13.5px; }
+.sl-oauth { display: flex; align-items: center; justify-content: center; gap: 10px; height: 44px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; box-shadow: var(--shadow-card); }
+.sl-oauth:disabled { opacity: 0.6; }
+.sl-divider { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); font-size: 12px; font-weight: 600; }
+.sl-divider::before, .sl-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+form { display: flex; flex-direction: column; gap: 10px; }
+.sl-field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+.sl-field input { height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 0 12px; font-size: 15px; font-weight: 500; color: var(--ink); }
+.sl-small { font-size: 12.5px; color: var(--ink-soft); text-align: center; line-height: 1.8; }
+.sl-warn { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 10px 12px; font-size: 13px; display: flex; flex-direction: column; gap: 8px; }
+.sl-warn .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sl-warn .sl-btn { height: 36px; font-size: 13px; }

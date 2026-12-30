@@ -9,7 +9,11 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.scripts.json --noEmit",
     "lint": "eslint .",
     "preview": "vite preview",
-    "generate:icons": "node scripts/generate-icons.mjs"
+    "generate:icons": "node scripts/generate-icons.mjs",
+    "build:extension": "vite build -c extension/vite.config.ts",
+    "typecheck:extension": "tsc --noEmit -p extension/tsconfig.json",
+    "extension:check": "node scripts/extension-check.mjs",
+    "extension:test": "node scripts/extension-test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
@@ -27,7 +31,9 @@
     "wasm-feature-detect": "1.9.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.9.1",
+    "@types/chrome": "^0.3.10",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
@@ -36,6 +42,7 @@
     "eslint-plugin-react-hooks": "^5.1.0-rc.0",
     "eslint-plugin-react-refresh": "^0.4.11",
     "globals": "^15.9.0",
+    "playwright": "^1.63.0",
     "png-to-ico": "^3.0.1",
     "postcss": "^8.4.35",
     "sharp": "^0.35.5",
