@@ -1,0 +1,8 @@
+{
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["chrome", "vite/client", "node"]
+  },
+  "include": ["src", "../src/vite-env.d.ts"]
+}

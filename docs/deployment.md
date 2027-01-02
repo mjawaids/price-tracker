@@ -248,6 +248,13 @@ The Android app sells nothing and leaves `/get-pro` links to the browser: see
 changes, or by hand (*Actions → Android (Play) → Run workflow*). Web deploys reach the app
 without a new build. Setup, signing and release steps: [`android/README.md`](../android/README.md).
 
+## Browser extension (Chrome and Edge)
+
+Raising `version` in `extension/public/manifest.json` and merging to `main` submits the
+extension to both stores (`.github/workflows/extension-publish.yml`). Its store keys are in
+the `extension-stores` environment. Pull requests check that it still builds. Setup, and what to do when a store refuses:
+[`extension/README.md`](../extension/README.md).
+
 ## Account deletion requests
 `/delete-account` promises deletion within 30 days, so handle each email to
 support@ibexoft.com in time:

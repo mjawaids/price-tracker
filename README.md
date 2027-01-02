@@ -358,6 +358,7 @@ how to add new services: **[docs/deployment.md](docs/deployment.md)**.
 .github/workflows/reporter-trust.yml # Nightly: how much each person's prices count (docs/compare-data.md)
 .github/workflows/push-reminders.yml # Hourly: still-to-buy reminders via OneSignal (scripts/push/)
 .github/workflows/catalog-jobs.yml # Manual catalogue jobs (add in-store branches, promote a store to public, close a shared shop)
+.github/workflows/extension-publish.yml # Sends a raised browser extension version to the Chrome and Edge stores (extension/README.md)
 public/                     # Static assets (favicons, PWA icons, manifest + share target, _redirects, _headers, share-target-sw.js, onesignal/ push worker)
 scripts/
 ├── generate-icons.mjs      # Generates favicon/PWA icons from SVG sources
