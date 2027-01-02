@@ -31,11 +31,6 @@ on:
 permissions:
   contents: read
 
-# One submission at a time; never stop one halfway through.
-concurrency:
-  group: extension-publish
-  cancel-in-progress: false
-
 jobs:
   plan:
     if: github.ref == 'refs/heads/main'
@@ -98,23 +93,27 @@ jobs:
       fail-fast: false # one store's refusal doesn't stop the other
       matrix:
         store: ${{ fromJSON((inputs.store || 'both') == 'both' && '["chrome","edge"]' || format('["{0}"]', inputs.store)) }}
-    env:
-      CHROME_EXTENSION_ID: imhmlknnlmbejocfjjkcajnheokgcgia
-      CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
-      CHROME_SERVICE_ACCOUNT_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_KEY }}
-      EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
-      EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
-      EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
-      STORE: ${{ matrix.store }}
+    # One submission per store at a time, never stopped halfway. GitHub cancels a
+    # waiting job when another joins its group, so only runs that publish share
+    # one: the newer of two waiting versions is the one to send.
+    concurrency:
+      group: ${{ needs.plan.outputs.publish == 'true' && format('extension-{0}', matrix.store) || format('extension-check-{0}-{1}', matrix.store, github.run_id) }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
-      - name: Check keys
-        if: needs.plan.outputs.publish != 'true'
-        run: node scripts/publish-extension.mjs check "$STORE"
       - uses: actions/download-artifact@v8
         if: needs.plan.outputs.publish == 'true'
         with:
           name: extension
-      - name: Submit
-        if: needs.plan.outputs.publish == 'true'
-        run: node scripts/publish-extension.mjs publish "$STORE" extension.zip
+      - name: Submit, or check the keys
+        env:
+          COMMAND: ${{ needs.plan.outputs.publish == 'true' && 'publish' || 'check' }}
+          STORE: ${{ matrix.store }}
+          CHROME_EXTENSION_ID: imhmlknnlmbejocfjjkcajnheokgcgia
+          EDGE_PRODUCT_ID: ${{ matrix.store == 'edge' && secrets.EDGE_PRODUCT_ID || '' }}
+          # Each store's job gets that store's keys only.
+          CHROME_PUBLISHER_ID: ${{ matrix.store == 'chrome' && secrets.CHROME_PUBLISHER_ID || '' }}
+          CHROME_SERVICE_ACCOUNT_KEY: ${{ matrix.store == 'chrome' && secrets.CHROME_SERVICE_ACCOUNT_KEY || '' }}
+          EDGE_CLIENT_ID: ${{ matrix.store == 'edge' && secrets.EDGE_CLIENT_ID || '' }}
+          EDGE_API_KEY: ${{ matrix.store == 'edge' && secrets.EDGE_API_KEY || '' }}
+        run: node scripts/publish-extension.mjs "$COMMAND" "$STORE" extension.zip
