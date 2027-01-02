@@ -64,11 +64,12 @@ a { color: var(--accent-ink); }
 
 .sl-add { display: flex; gap: 8px; align-items: flex-end; }
 .sl-add textarea {
-  flex: 1; min-height: 42px; max-height: 120px; resize: none;
+  flex: 1; min-width: 0; min-height: 42px; max-height: 120px; resize: none;
+  field-sizing: content; /* grows with a long item; older browsers use the rows attribute */
   border-radius: 14px; border: 1px solid var(--line); background: var(--surface);
   padding: 10px 12px; font-size: 15px; line-height: 1.35; box-shadow: var(--shadow-card);
 }
-.sl-add textarea::placeholder { color: var(--ink-faint); }
+.sl-add textarea::placeholder { color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sl-btn {
   height: 42px; padding: 0 16px; border-radius: 14px; flex: none;
   background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 14px;
@@ -104,7 +105,7 @@ ul { list-style: none; }
 .sl-oauth:disabled { opacity: 0.6; }
 .sl-divider { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); font-size: 12px; font-weight: 600; }
 .sl-divider::before, .sl-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-form { display: flex; flex-direction: column; gap: 10px; }
+.sl-signin form { display: flex; flex-direction: column; gap: 10px; }
 .sl-field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
 .sl-field input { height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 0 12px; font-size: 15px; font-weight: 500; color: var(--ink); }
 .sl-small { font-size: 12.5px; color: var(--ink-soft); text-align: center; line-height: 1.8; }
