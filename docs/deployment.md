@@ -252,7 +252,7 @@ without a new build. Setup, signing and release steps: [`android/README.md`](../
 
 Raising `version` in `extension/public/manifest.json` and merging to `main` submits the
 extension to both stores (`.github/workflows/extension-publish.yml`). Its store keys are in
-the `extension-stores` environment. Setup, and what to do when a store refuses:
+the `extension-stores` environment. Pull requests check that it still builds. Setup, and what to do when a store refuses:
 [`extension/README.md`](../extension/README.md).
 
 ## Account deletion requests

@@ -45,6 +45,16 @@ jobs:
         run: node scripts/check-migrations.mjs
       - name: Build
         run: npm run build
+      # Only proves that the browser extension works and builds (stand-in values);
+      # extension-publish.yml sends it to the stores.
+      - name: Browser extension
+        env:
+          VITE_SUPABASE_URL: https://ci.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci
+        run: |
+          npm run typecheck:extension
+          npm run extension:test
+          npm run build:extension
 
   deploy:
     name: Deploy to production
