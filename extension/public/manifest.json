@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SpendLess: Quick Add to Your Shopping List",
   "short_name": "SpendLess",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Add items to your SpendLess shopping list from any page, tick them off, and keep working offline.",
   "homepage_url": "https://ibexoft.com/products/spendless/",
   "minimum_chrome_version": "116",

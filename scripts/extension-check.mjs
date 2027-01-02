@@ -157,11 +157,35 @@ async function shot(page, name) {
   await page.locator('main').screenshot({ path: `${OUT}/${name}.png` });
   const wide = await page.evaluate(() => document.documentElement.scrollWidth);
   if (wide > 380) problems.push(`${name}: ${wide}px wide, scrolls sideways`);
-  const tall = await page.evaluate(() => document.body.scrollHeight);
-  if (tall > 600) problems.push(`${name}: ${tall}px tall, browsers cut popups at 600px`);
+  // Browsers stop popups at 600px, so a longer list has to scroll to its end.
+  const left = await page.evaluate(() => {
+    const view = document.scrollingElement;
+    view.scrollTop = view.scrollHeight;
+    const hidden = document.querySelector('main').getBoundingClientRect().bottom - innerHeight;
+    view.scrollTop = 0;
+    return hidden;
+  });
+  if (left > 1) problems.push(`${name}: the last ${Math.round(left)}px can't be scrolled to`);
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   for (const v of violations)
     if (['serious', 'critical'].includes(v.impact)) problems.push(`${name}: axe ${v.id} at ${v.nodes[0].target.join(' ')}`);
+}
+/** The add row: a box as wide as it can be, Add beside it, and nothing in the box cut off. */
+async function addRow(page, name) {
+  const r = await page.evaluate(() => {
+    const area = document.querySelector('.sl-add textarea');
+    const [form, text, add] = [area.form, area, area.form.querySelector('button')].map((e) => e.getBoundingClientRect());
+    return {
+      beside: add.left >= text.right && Math.abs(add.bottom - text.bottom) < 1,
+      fills: Math.abs(text.left - form.left) < 1 && Math.abs(add.right - form.right) < 1 && add.left - text.right < 12,
+      fits: area.scrollHeight <= area.clientHeight,
+      height: text.height,
+    };
+  });
+  if (!r.beside) problems.push(`${name}: the Add button isn't beside the box`);
+  if (!r.fills) problems.push(`${name}: the add row leaves a gap`);
+  if (!r.fits) problems.push(`${name}: the text in the add box is cut off`);
+  return r.height;
 }
 async function step(name, run) {
   await run();
@@ -212,6 +236,7 @@ try {
     await page.getByRole('button', { name: /In your cart/ }).click();
     await page.getByText('Bread').waitFor();
     await shot(page, '2-list');
+    assert.ok((await addRow(page, 'empty box')) < 44, 'the empty box is one line');
     await page.close();
   });
 
@@ -244,12 +269,12 @@ try {
   await step('ticking off an item, and putting it back', async () => {
     const page = await openPopup();
     await signedIn(page);
-    await page.getByRole('checkbox', { name: /Basmati rice/ }).check();
+    await page.getByRole('checkbox', { name: /Basmati rice/ }).click();
     await page.getByText('Ticked off Basmati rice.').waitFor();
     await until(() => rowsNamed('Basmati rice')[0].done === true, 'the tick on the server');
     assert.ok(rowsNamed('Basmati rice')[0].done_at, 'no time ticked');
     await page.getByRole('button', { name: /In your cart/ }).click();
-    await page.getByRole('checkbox', { name: /Basmati rice/ }).uncheck();
+    await page.getByRole('checkbox', { name: /Basmati rice/ }).click();
     await until(() => rowsNamed('Basmati rice')[0].done === false, 'the untick on the server');
     assert.equal(rowsNamed('Basmati rice')[0].done_at, null);
     await page.close();
@@ -281,6 +306,7 @@ try {
     await again.waitForFunction(() => document.querySelector('textarea')?.value === '1 kg sugar\nTomatoes\nFresh mint');
     await again.getByText('Each line becomes one item.').waitFor();
     await shot(again, '4-right-click');
+    await addRow(again, 'three lines');
     await again.getByRole('button', { name: 'Add 3' }).click();
     await again.getByText('Added 3 items.').waitFor();
     await until(() => ['Sugar', 'Tomatoes', 'Fresh mint'].every((n) => rowsNamed(n).length === 1), 'three new items');
@@ -305,6 +331,24 @@ try {
     await page.close();
   });
 
+  await step('the add row holds a long list name and a long item', async () => {
+    const party = db.lists.find((l) => l.id === PARTY);
+    party.name = 'Monthly shop for the whole family';
+    const page = await openPopup();
+    await signedIn(page);
+    await page.getByLabel('List').selectOption({ label: party.name });
+    assert.ok((await addRow(page, 'long list name')) < 44, 'a long list name keeps the box to one line');
+    await shot(page, '8-long-list-name');
+    await box(page).fill('Canbebe diapers 5 size jumbo pack of 64, the blue one');
+    await addRow(page, 'long item');
+    await shot(page, '9-long-item');
+    await box(page).fill('');
+    await page.getByLabel('List').selectOption({ label: 'Groceries' });
+    await page.waitForTimeout(200);
+    await page.close();
+    party.name = 'Party';
+  });
+
   await step('server unreachable: changes are kept, then the service worker sends them once', async () => {
     const page = await openPopup();
     await signedIn(page);
@@ -314,7 +358,7 @@ try {
     await box(page).fill('Green tea');
     await box(page).press('Enter');
     await page.getByText(/Saved on this device/).waitFor({ timeout: 20000 });
-    await page.getByRole('checkbox', { name: /Green tea/ }).check();
+    await page.getByRole('checkbox', { name: /Green tea/ }).click();
     await page.getByText('2 changes waiting to sync').waitFor({ timeout: 20000 }).catch(async () => {
       // The tick folds into the waiting item, so one change is also right.
       await page.getByText('1 change waiting to sync').waitFor();
