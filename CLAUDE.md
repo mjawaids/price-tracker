@@ -679,6 +679,10 @@ say so and propose a safe alternative.
 - `.github/workflows/android.yml`: the Google Play app (`.aab` + `.apk` artifact), on changes to
   `android/` or by hand; signs with the repository secrets `ANDROID_UPLOAD_KEYSTORE_BASE64` and
   `ANDROID_UPLOAD_KEYSTORE_PASSWORD`, else with a throwaway key (`-NOT-FOR-PLAY`).
+- `.github/workflows/extension-publish.yml`: submits the browser extension (`extension/`) to the
+  Chrome and Edge stores when a push to `main` raises `version` in `extension/public/manifest.json`
+  (`scripts/publish-extension.mjs`; keys in the `extension-stores` environment); by hand, *check
+  keys* or *publish*. See `extension/README.md`.
 - `.github/workflows/catalog-jobs.yml`: manual data jobs on the shared catalogue, picked
   by the `job` input (`add-branches`: a city's in-store branches; `promote-store`: a
   private store to public; `close-branch`: undo a shared shop; `merge-products`

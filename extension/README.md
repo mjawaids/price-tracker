@@ -28,7 +28,7 @@ is text someone selects and sends through the menu.
 
 | File | Purpose |
 |---|---|
-| `public/manifest.json` | Manifest V3. **The version is bumped here by hand** for each store upload |
+| `public/manifest.json` | Manifest V3. **The version is raised here by hand**, and raising it is what publishes an update (below) |
 | `src/popup.tsx`, `popup.css` | The popup, with the app's colour tokens and bundled fonts |
 | `src/background.ts` | Service worker: right-click menu, Google sign-in, retries |
 | `src/lists.ts` | The rules: lists with waiting changes on top, quick add, ticking |
@@ -56,8 +56,40 @@ npm run extension:check    # uses it in Chromium against a fake server, saves sc
 ```
 
 Then open `chrome://extensions` (or `edge://extensions`), turn on Developer mode,
-choose **Load unpacked** and pick `dist-extension/`. For a store upload, zip the
-contents of `dist-extension/`, with `manifest.json` at the top level.
+choose **Load unpacked** and pick `dist-extension/`.
+
+## Publishing an update
+
+Raise `version` in `public/manifest.json` in the pull request. When it merges to
+`main`, `.github/workflows/extension-publish.yml` checks the extension, packages it
+and submits it to both stores. A merge that doesn't raise the version sends nothing.
+
+- Both stores still review each update before people get it.
+- Only the package is sent. Store text, screenshots and privacy answers are edited
+  in the [Chrome dashboard](https://chrome.google.com/webstore/devconsole/) and
+  [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/overview).
+  No reviewer notes are sent with an Edge update.
+- The stores are separate jobs, so one can fail while the other goes through. The
+  failed job says why. After fixing it, use **Re-run failed jobs** on that run.
+- If a store is still reviewing an earlier version, the new one is not submitted.
+  Re-run that store's job when the review is finished.
+- To upload by hand instead, zip the contents of `dist-extension/` with
+  `manifest.json` at the top level, or download the `extension` artifact of the run.
+
+### Store keys
+
+In GitHub, Settings > Environments > `extension-stores`, with *Deployment branches*
+limited to `main`, as **environment secrets**:
+
+| Secret | Where it comes from |
+|---|---|
+| `CHROME_PUBLISHER_ID` | Chrome dashboard > Publisher > Settings |
+| `CHROME_SERVICE_ACCOUNT_KEY` | The whole `.json` key file of a Google Cloud service account, in a project with the Chrome Web Store API enabled. Its email address is added in the Chrome dashboard > Account. Chrome allows one service account per publisher, so DailyWins uses the same one |
+| `EDGE_PRODUCT_ID` | Partner Center > Microsoft Edge > Overview > SpendLess > *Product ID* |
+| `EDGE_CLIENT_ID`, `EDGE_API_KEY` | Partner Center > Microsoft Edge > Publish API. **The key expires** on the date shown there; create a new one and replace the secret. DailyWins can use the same pair |
+
+After adding or replacing a key, run the workflow by hand with **check keys**. It
+changes nothing in the stores.
 
 ## Google sign-in needs the extension's address
 
@@ -70,6 +102,7 @@ works without this.
 
 ## If the Supabase keys change
 
-The public key is inside the published package. Ship an extension version with
+The public key is inside the published package; publishing takes it from the GitHub
+`production` environment, as the app's deploy does. Ship an extension version with
 the new key and give people a few days to receive it before turning the old key
 off, or installed copies stop working.
